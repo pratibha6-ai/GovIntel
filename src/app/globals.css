@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 7 12 24;
+  --surface: 15 23 42;
+  --surface2: 22 32 56;
+  --line: 35 48 78;
+  --fg: 226 232 240;
+  --muted: 142 158 183;
+  --accent: 56 189 248;
+  --accent2: 34 211 238;
+  --good: 52 211 153;
+  --warn: 251 191 36;
+  --bad: 248 113 113;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg: 238 243 249;
+  --surface: 255 255 255;
+  --surface2: 248 250 252;
+  --line: 219 227 238;
+  --fg: 15 23 42;
+  --muted: 92 107 130;
+  --accent: 2 132 199;
+  --accent2: 8 145 178;
+  --good: 5 150 105;
+  --warn: 180 83 9;
+  --bad: 220 38 38;
+  color-scheme: light;
+}
+
+html, body { background: rgb(var(--bg)); color: rgb(var(--fg)); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; border: 2px solid rgb(var(--bg)); }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted) / .6); }
+
+.panel-glow { background-image: radial-gradient(900px 300px at 0% 0%, rgb(var(--accent) / .07), transparent 60%); }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Leaflet: tiles are remote, so keep the container readable if they fail. */
+.leaflet-container { background: rgb(var(--surface2)) !important; font-family: var(--font-sans); outline: none; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgb(var(--surface)); color: rgb(var(--fg)); box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+.leaflet-popup-content { margin: 10px 12px; font-size: 12px; }
+.leaflet-bar a { background: rgb(var(--surface)); color: rgb(var(--fg)); border-color: rgb(var(--line)); }
+.leaflet-bar a:hover { background: rgb(var(--surface2)); }
+.leaflet-control-attribution { background: rgb(var(--surface) / .85) !important; color: rgb(var(--muted)) !important; font-size: 10px; }
+.leaflet-control-attribution a { color: rgb(var(--accent)) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
