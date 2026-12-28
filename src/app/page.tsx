@@ -4,6 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { FilterBar } from '@/components/filter-bar';
 import { useApi, useFilters } from '@/components/providers';
 import { KpiCard } from '@/components/kpi';
+import { FileText, DollarSign, Users, Building2, BadgeCheck, Calculator, Crown, Megaphone } from 'lucide-react';
 import { Panel, PanelHeader, SourceNote, ErrorPanel, Badge, Skeleton } from '@/components/ui';
 import { TrendChart, HorizontalBars, VerticalBars, ShareDonut, SetAsideChart, GroupedCompare } from '@/components/charts';
 import { UsMap, type MapPoint } from '@/components/us-map';
@@ -67,25 +68,29 @@ export default function OverviewPage() {
       ) : null}
 
       {/* KPIs */}
-      <section className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+      <section className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <KpiCard label="Total Awards" value={k?.awardCount ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
+          tone="blue" icon={<FileText size={14} />}
           hint="Distinct awards with transaction activity inside the selected period (USAspending spending_by_award_count). Not a sum of transactions." />
-        <KpiCard label="Total Obligations" value={k?.obligations ?? null} format={money} loading={loading} tone="accent"
+        <KpiCard label="Total Obligations" value={k?.obligations ?? null} format={money} loading={loading} tone="cyan" icon={<DollarSign size={14} />}
           hint="Sum of transaction obligations recorded in the period. This is money actually obligated — NOT contract ceiling value." />
         <KpiCard label="Unique Vendors" value={k?.uniqueVendors ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
+          tone="violet" icon={<Users size={14} />}
           suffix={k?.uniqueVendorsPartial ? '+' : undefined}
           hint="Distinct prime recipients retrieved for this slice. A '+' means more exist upstream than were fetched, so treat it as a floor." />
         <KpiCard label="Agencies" value={k?.uniqueAgencies ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
+          tone="pink" icon={<Building2 size={14} />}
           suffix={k?.uniqueAgenciesPartial ? '+' : undefined} hint="Distinct top-tier awarding agencies buying in this slice." />
-        <KpiCard label="Set-Aside Value" value={k?.setAsideObligations ?? null} format={money} loading={loading} tone="good"
+        <KpiCard label="Set-Aside Value" value={k?.setAsideObligations ?? null} format={money} loading={loading} tone="green" icon={<BadgeCheck size={14} />}
           sub={k?.setAsideShare != null ? `${pct(k.setAsideShare)} of obligations` : undefined}
           hint="Obligations on awards carrying a FAR small-business set-aside code. Vendors can be small without a set-aside, so this understates total small-business work." />
-        <KpiCard label="Avg per Award" value={k?.avgAward ?? null} format={money} loading={loading}
+        <KpiCard label="Avg per Award" value={k?.avgAward ?? null} format={money} loading={loading} tone="slate" icon={<Calculator size={14} />}
           hint="Period obligations divided by award count. A rough sizing signal, not an official contract value." />
         <KpiCard label="Top Vendor Share" value={k?.topVendorShare != null ? k.topVendorShare * 100 : null} format={(n) => `${(n ?? 0).toFixed(1)}`} suffix="%" loading={loading}
-          tone={k?.topVendorShare && k.topVendorShare > 0.3 ? 'warn' : 'default'} sub={k?.topVendorName ?? undefined}
+          tone={k?.topVendorShare && k.topVendorShare > 0.3 ? 'red' : 'amber'} icon={<Crown size={14} />} sub={k?.topVendorName ?? undefined}
           hint="Largest single recipient's share of obligations within this filtered slice only." />
         <KpiCard label="Open Opportunities" value={k?.openOpportunities ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
+          tone="amber" icon={<Megaphone size={14} />}
           sub={k?.opportunitiesConfigured ? 'SAM.gov, last 60 days' : 'SAM.gov key not configured'}
           hint="Active solicitations from SAM.gov. Requires a free api.data.gov key; kept separate from award analytics." />
       </section>
@@ -106,7 +111,7 @@ export default function OverviewPage() {
         <Panel>
           <PanelHeader title="Top 10 Government Vendors" subtitle="Prime recipients ranked by obligations in this slice" />
           <div className="p-3">
-            {loading ? <Skeleton className="h-[300px] w-full" /> : <HorizontalBars data={data?.topVendors ?? []} />}
+            {loading ? <Skeleton className="h-[300px] w-full" /> : <HorizontalBars multicolor data={data?.topVendors ?? []} />}
           </div>
           <SourceNote notes={['Prime recipients only — subcontractors are not represented in these totals.']} />
         </Panel>
@@ -141,7 +146,7 @@ export default function OverviewPage() {
         <Panel>
           <PanelHeader title="Agency-wise Contract Distribution" subtitle="Which agencies award the most in this category" />
           <div className="p-3">
-            {loading ? <Skeleton className="h-[260px] w-full" /> : <VerticalBars data={(data?.agencies ?? []).slice(0, 10).map((a) => ({ name: a.name, amount: a.amount }))} />}
+            {loading ? <Skeleton className="h-[260px] w-full" /> : <VerticalBars multicolor data={(data?.agencies ?? []).slice(0, 10).map((a) => ({ name: a.name, amount: a.amount }))} />}
           </div>
           <SourceNote notes={['Awarding agencies at top tier. An agency may fund work executed by another agency.']} />
         </Panel>

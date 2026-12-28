@@ -2,58 +2,219 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===========================================================================
+   THEME TOKENS
+   Two fully designed themes — not one inverted into the other. Dark is a deep
+   indigo "control room"; light is a soft, cool paper tone. Both carry the same
+   accent hues so charts stay recognisable when the theme is switched.
+   =========================================================================== */
 :root {
-  --bg: 7 12 24;
-  --surface: 15 23 42;
-  --surface2: 22 32 56;
-  --line: 35 48 78;
-  --fg: 226 232 240;
-  --muted: 142 158 183;
-  --accent: 56 189 248;
+  --bg: 8 10 26;
+  --bg2: 13 16 38;
+  --surface: 18 22 47;
+  --surface2: 25 30 60;
+  --surface3: 33 39 76;
+  --line: 44 51 92;
+  --line2: 58 66 115;
+  --fg: 232 236 249;
+  --muted: 150 160 192;
+
+  --accent: 96 134 255;
   --accent2: 34 211 238;
+  --violet: 167 139 250;
+  --pink: 244 114 182;
   --good: 52 211 153;
   --warn: 251 191 36;
   --bad: 248 113 113;
+
+  /* Depth: contact shadow + ambient shadow + a top inner highlight that reads
+     as a lit edge. Together these give flat panels a physical, raised feel. */
+  --e1: 0 1px 2px rgb(2 4 14 / .45), 0 4px 14px -6px rgb(2 4 14 / .55);
+  --e2: 0 2px 5px rgb(2 4 14 / .5), 0 12px 28px -12px rgb(2 4 14 / .7);
+  --e3: 0 6px 14px rgb(2 4 14 / .55), 0 26px 60px -22px rgb(2 4 14 / .85);
+  --inset-hi: inset 0 1px 0 0 rgb(255 255 255 / .07);
+  --ring-soft: 0 0 0 1px rgb(var(--line) / .9);
+
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
 
 html.light {
-  --bg: 238 243 249;
+  --bg: 240 243 251;
+  --bg2: 232 237 249;
   --surface: 255 255 255;
-  --surface2: 248 250 252;
-  --line: 219 227 238;
-  --fg: 15 23 42;
-  --muted: 92 107 130;
-  --accent: 2 132 199;
+  --surface2: 247 249 254;
+  --surface3: 238 242 251;
+  --line: 219 226 241;
+  --line2: 199 209 231;
+  --fg: 17 24 48;
+  --muted: 97 110 139;
+
+  --accent: 59 93 230;
   --accent2: 8 145 178;
+  --violet: 124 58 237;
+  --pink: 219 39 119;
   --good: 5 150 105;
   --warn: 180 83 9;
   --bad: 220 38 38;
+
+  /* Light mode uses a cool blue-tinted shadow; neutral grey reads as dirt. */
+  --e1: 0 1px 2px rgb(23 37 84 / .07), 0 4px 12px -4px rgb(23 37 84 / .1);
+  --e2: 0 2px 4px rgb(23 37 84 / .07), 0 12px 26px -10px rgb(23 37 84 / .16);
+  --e3: 0 6px 12px rgb(23 37 84 / .09), 0 24px 52px -18px rgb(23 37 84 / .22);
+  --inset-hi: inset 0 1px 0 0 rgb(255 255 255 / .9);
+  --ring-soft: 0 0 0 1px rgb(var(--line) / .9);
+
   color-scheme: light;
 }
 
-html, body { background: rgb(var(--bg)); color: rgb(var(--fg)); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html,
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+}
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; border: 2px solid rgb(var(--bg)); }
-::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted) / .6); }
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* Static ambient wash. Fixed + no animation so it costs nothing to scroll. */
+  background-image:
+    radial-gradient(1100px 620px at 12% -8%, rgb(var(--accent) / .16), transparent 60%),
+    radial-gradient(900px 540px at 92% 2%, rgb(var(--violet) / .13), transparent 62%),
+    radial-gradient(760px 520px at 50% 108%, rgb(var(--accent2) / .1), transparent 64%);
+  background-attachment: fixed;
+}
 
-.panel-glow { background-image: radial-gradient(900px 300px at 0% 0%, rgb(var(--accent) / .07), transparent 60%); }
+html.light body {
+  background-image:
+    radial-gradient(1100px 620px at 12% -8%, rgb(var(--accent) / .1), transparent 60%),
+    radial-gradient(900px 540px at 92% 2%, rgb(var(--violet) / .09), transparent 62%),
+    radial-gradient(760px 520px at 50% 108%, rgb(var(--accent2) / .08), transparent 64%);
+}
+
+/* ------------------------------------------------------------------ 3D kit */
+@layer components {
+  /* Raised panel: gradient body, lit top edge, layered shadow. */
+  .card-3d {
+    background-image: linear-gradient(168deg, rgb(var(--surface2)) 0%, rgb(var(--surface)) 58%);
+    box-shadow: var(--e1), var(--inset-hi);
+  }
+
+  .card-3d-lg {
+    background-image: linear-gradient(168deg, rgb(var(--surface2)) 0%, rgb(var(--surface)) 58%);
+    box-shadow: var(--e2), var(--inset-hi);
+  }
+
+  /* Hover lift. transform + box-shadow only, so it stays on the compositor. */
+  .lift {
+    transition: transform .18s cubic-bezier(.22, .9, .28, 1), box-shadow .18s cubic-bezier(.22, .9, .28, 1);
+    will-change: transform;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--e3), var(--inset-hi);
+  }
+  .lift:active { transform: translateY(-1px); }
+
+  /* Pressable control with a lit top edge and a real press displacement. */
+  .btn-3d {
+    box-shadow: var(--e1), var(--inset-hi);
+    transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, border-color .12s ease;
+  }
+  .btn-3d:hover { box-shadow: var(--e2), var(--inset-hi); }
+  .btn-3d:active { transform: translateY(1px); box-shadow: var(--e1); }
+
+  /* Coloured aura used behind KPI tiles and icon chips. */
+  .aura::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(var(--tint) / .55), transparent 55%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .tint-glow {
+    background-image: radial-gradient(130px 86px at 88% -20%, rgb(var(--tint) / .3), transparent 70%);
+  }
+
+  /* Icon chip with a domed, lit appearance. */
+  .chip-3d {
+    background-image: linear-gradient(150deg, rgb(var(--tint) / .95), rgb(var(--tint) / .55));
+    box-shadow: 0 3px 8px -2px rgb(var(--tint) / .5), inset 0 1px 0 rgb(255 255 255 / .35);
+  }
+
+  .grad-text {
+    background-image: linear-gradient(120deg, rgb(var(--accent)), rgb(var(--accent2)) 55%, rgb(var(--violet)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Inset well — used for table headers and read-only areas. */
+  .well {
+    background: rgb(var(--surface3) / .55);
+    box-shadow: inset 0 1px 3px rgb(2 4 14 / .18);
+  }
+  html.light .well { box-shadow: inset 0 1px 3px rgb(23 37 84 / .07); }
+}
 
 .tabular { font-variant-numeric: tabular-nums; }
 
-/* Leaflet: tiles are remote, so keep the container readable if they fail. */
-.leaflet-container { background: rgb(var(--surface2)) !important; font-family: var(--font-sans); outline: none; }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgb(var(--surface)); color: rgb(var(--fg)); box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+/* -------------------------------------------------------------- scrollbars */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line2));
+  border-radius: 9px;
+  border: 3px solid rgb(var(--bg));
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent) / .65); }
+
+/* ------------------------------------------------------------- focus rings */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ----------------------------------------------------------------- leaflet */
+.leaflet-container {
+  background: rgb(var(--surface2)) !important;
+  font-family: var(--font-sans);
+  outline: none;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgb(var(--surface));
+  color: rgb(var(--fg));
+  box-shadow: var(--e2);
+}
 .leaflet-popup-content { margin: 10px 12px; font-size: 12px; }
 .leaflet-bar a { background: rgb(var(--surface)); color: rgb(var(--fg)); border-color: rgb(var(--line)); }
 .leaflet-bar a:hover { background: rgb(var(--surface2)); }
-.leaflet-control-attribution { background: rgb(var(--surface) / .85) !important; color: rgb(var(--muted)) !important; font-size: 10px; }
+.leaflet-control-attribution {
+  background: rgb(var(--surface) / .85) !important;
+  color: rgb(var(--muted)) !important;
+  font-size: 10px;
+}
 .leaflet-control-attribution a { color: rgb(var(--accent)) !important; }
 
+/* Dark tiles need toning down; light mode keeps OSM as published. */
+.leaflet-tile-pane { filter: saturate(.75) brightness(.72) contrast(1.06); }
+html.light .leaflet-tile-pane { filter: saturate(.92) brightness(1.02); }
+
+/* --------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+  .lift:hover { transform: none; }
 }

@@ -26,15 +26,15 @@ export default function RecordsPage() {
 
   const columns: Column<AwardRow>[] = [
     { key: 'awardId', header: 'Award ID', sortable: true, render: (r) => <span className="tabular font-medium">{r.awardId}</span>, searchValue: (r) => r.awardId },
-    { key: 'description', header: 'Contract title', width: 'min-w-[220px]', render: (r) => (r.description ? <span title={r.description}>{truncate(r.description, 70)}</span> : <Missing />), searchValue: (r) => r.description ?? '' },
-    { key: 'recipient', header: 'Vendor', sortable: true, render: (r) => <span className="font-medium text-fg">{truncate(r.recipient, 34)}</span>, searchValue: (r) => r.recipient },
-    { key: 'agency', header: 'Agency', sortable: true, render: (r) => <span className="text-muted">{truncate(r.agency, 30)}</span>, searchValue: (r) => r.agency },
+    { key: 'description', header: 'Contract title', width: 'min-w-[230px]', render: (r) => (r.description ? <span title={r.description}>{truncate(r.description, 46)}</span> : <Missing />), searchValue: (r) => r.description ?? '' },
+    { key: 'recipient', header: 'Vendor', sortable: true, width: 'min-w-[190px]', render: (r) => <span className="font-medium text-fg" title={r.recipient}>{truncate(r.recipient, 28)}</span>, searchValue: (r) => r.recipient },
+    { key: 'agency', header: 'Agency', sortable: true, width: 'min-w-[170px]', render: (r) => <span className="text-muted" title={r.agency}>{truncate(r.agency, 24)}</span>, searchValue: (r) => r.agency },
     { key: 'naics', header: 'NAICS', render: (r) => (r.naics ? <span className="tabular" title={r.naicsDescription ?? ''}>{r.naics}</span> : <Missing />), searchValue: (r) => r.naics ?? '' },
     { key: 'amount', header: 'Award amount', sortable: true, align: 'right', render: (r) => (r.amount != null ? <span className="text-accent">{money(r.amount)}</span> : <Missing />) },
     { key: 'startDate', header: 'Start', sortable: true, render: (r) => (r.startDate ? shortDate(r.startDate) : <Missing />) },
     { key: 'endDate', header: 'End', sortable: true, render: (r) => (r.endDate ? shortDate(r.endDate) : <Missing />) },
     { key: 'state', header: 'State', render: (r) => r.state ?? <Missing />, searchValue: (r) => r.state ?? '' },
-    { key: 'setAside', header: 'Set-aside', render: (r) => (r.setAside ? <Badge tone="good">{humanize(r.setAside)}</Badge> : <Missing />) },
+    { key: 'setAside', header: 'Set-aside', render: (r) => (r.setAside ? <Badge tone="good" className="whitespace-nowrap">{humanize(r.setAside)}</Badge> : <Missing />) },
     { key: 'source', header: 'Source', render: (r) => <span className="text-[10px] text-muted">{r.source}</span> },
     { key: 'link', header: 'Official record', render: (r) => <SourceLink href={r.sourceUrl} /> },
   ];

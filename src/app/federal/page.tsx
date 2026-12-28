@@ -30,10 +30,10 @@ export default function FederalPage() {
       {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
 
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Federal obligations" value={k?.obligations ?? null} format={money} loading={loading} tone="accent" hint="Transaction obligations inside the selected period." />
+        <KpiCard label="Federal obligations" value={k?.obligations ?? null} format={money} loading={loading} tone="cyan" hint="Transaction obligations inside the selected period." />
         <KpiCard label="Awards" value={k?.awardCount ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading} />
         <KpiCard label="Prime vendors" value={k?.uniqueVendors ?? null} format={(n) => num(Math.round(n ?? 0))} suffix={k?.uniqueVendorsPartial ? '+' : undefined} loading={loading} />
-        <KpiCard label="Set-aside share" value={k?.setAsideShare != null ? k.setAsideShare * 100 : null} format={(n) => (n ?? 0).toFixed(1)} suffix="%" tone="good" loading={loading} />
+        <KpiCard label="Set-aside share" value={k?.setAsideShare != null ? k.setAsideShare * 100 : null} format={(n) => (n ?? 0).toFixed(1)} suffix="%" tone="green" loading={loading} />
       </section>
 
       <Panel className="mb-4">
@@ -45,7 +45,7 @@ export default function FederalPage() {
       <div className="mb-4 grid gap-4 xl:grid-cols-2">
         <Panel>
           <PanelHeader title="Top federal agencies" subtitle="By obligations in this category" />
-          <div className="p-3">{loading ? <Skeleton className="h-[300px] w-full" /> : <HorizontalBars data={(data?.agencies ?? []).slice(0, 10)} />}</div>
+          <div className="p-3">{loading ? <Skeleton className="h-[300px] w-full" /> : <HorizontalBars multicolor data={(data?.agencies ?? []).slice(0, 10)} />}</div>
         </Panel>
         <Panel>
           <PanelHeader title="Small business participation" subtitle="Set-aside vs other obligations" />

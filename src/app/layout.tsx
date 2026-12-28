@@ -9,7 +9,14 @@ export const metadata: Metadata = {
     'Analyse real federal and state government procurement data: vendor competition, agency spending, NAICS categories, market concentration and small-business participation. Built on official public APIs.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#070c18' };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#080a1a' },
+    { media: '(prefers-color-scheme: light)', color: '#f0f3fb' },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,7 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('govintel-theme');if(t==='light')document.documentElement.classList.add('light');}catch(e){}})();`,
+            // Runs before paint: honours a saved choice, otherwise follows the
+            // operating-system setting, so first-time visitors get the theme
+            // they already prefer and there is no flash of the wrong one.
+            __html: `(function(){try{var t=localStorage.getItem('govintel-theme');if(!t&&window.matchMedia){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}if(t==='light')document.documentElement.classList.add('light');}catch(e){}})();`,
           }}
         />
       </head>

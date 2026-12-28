@@ -214,7 +214,7 @@ export default function VendorsPage() {
         <PanelHeader title="Where smaller vendors are winning" subtitle="Recipients ranked 11–30 in this slice" info="A pragmatic way to spot teaming partners and achievable niches below the incumbents." />
         <div className="p-3">
           {loading ? <Skeleton className="h-[300px] w-full" /> : (
-            <HorizontalBars data={(data?.vendors ?? []).slice(10, 30).map((v) => ({ name: v.name, amount: v.amount }))} height={380} color="#34d399" />
+            <HorizontalBars multicolor data={(data?.vendors ?? []).slice(10, 30).map((v) => ({ name: v.name, amount: v.amount }))} height={380} color="#34d399" />
           )}
         </div>
       </Panel>

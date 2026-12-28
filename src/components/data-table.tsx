@@ -8,6 +8,8 @@ export interface Column<T> {
   header: string;
   sortable?: boolean;
   width?: string;
+  /** Set false to let this cell wrap (default: single line). */
+  nowrap?: boolean;
   align?: 'left' | 'right';
   render: (row: T) => React.ReactNode;
   /** Plain value used by the client-side search box. */
@@ -55,11 +57,11 @@ export function DataTable<T>({
       ) : null}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[920px] border-collapse text-left">
+        <table className="w-full min-w-[1180px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-line bg-surface2/50">
+            <tr className="well sticky top-0 z-10 border-b border-line">
               {columns.map((c) => (
-                <th key={c.key} className={cn('px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted', c.align === 'right' && 'text-right', c.width)}>
+                <th key={c.key} className={cn('whitespace-nowrap px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted', c.align === 'right' && 'text-right', c.width)}>
                   {c.sortable && onSort ? (
                     <button onClick={() => onSort(c.key)} className={cn('inline-flex items-center gap-1 transition-colors hover:text-fg', sort === c.key && 'text-accent')}>
                       {c.header}
@@ -94,7 +96,7 @@ export function DataTable<T>({
               filtered.map((row, i) => (
                 <tr key={i} className="border-b border-line/60 transition-colors hover:bg-surface2/40">
                   {columns.map((c) => (
-                    <td key={c.key} className={cn('px-3 py-2.5 align-top text-[11px] text-fg', c.align === 'right' && 'text-right tabular')}>
+                    <td key={c.key} className={cn('px-3 py-2.5 align-middle text-[11px] text-fg', c.nowrap !== false && 'whitespace-nowrap', c.align === 'right' && 'text-right tabular')}>
                       {c.render(row)}
                     </td>
                   ))}
@@ -129,5 +131,5 @@ export function SourceLink({ href, label = 'Open record' }: { href: string | nul
 }
 
 export function Missing() {
-  return <Badge>not published</Badge>;
+  return <Badge className="whitespace-nowrap">not published</Badge>;
 }

@@ -115,7 +115,7 @@ export default function StatesPage() {
               <div className="grid gap-3 p-3 sm:grid-cols-2">
                 <div>
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">Top vendors</p>
-                  <HorizontalBars data={s.vendors.slice(0, 6)} height={170} color="#fbbf24" />
+                  <HorizontalBars multicolor data={s.vendors.slice(0, 6)} height={170} color="#fbbf24" />
                 </div>
                 <div>
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">Spend trend</p>

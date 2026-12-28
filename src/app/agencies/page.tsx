@@ -37,7 +37,7 @@ export default function AgenciesPage() {
         <PanelHeader title="Agencies buying in this category" subtitle="Ranked by obligations within your current filters" />
         <div className="p-3">
           {ranking.loading ? <Skeleton className="h-[320px] w-full" /> : (
-            <HorizontalBars data={(ranking.data?.agencies ?? []).slice(0, 12).map((a) => ({ name: a.name, amount: a.amount }))} height={340} />
+            <HorizontalBars multicolor data={(ranking.data?.agencies ?? []).slice(0, 12).map((a) => ({ name: a.name, amount: a.amount }))} height={340} />
           )}
         </div>
         <SourceNote notes={ranking.meta?.notes} source={ranking.meta?.source} retrievedAt={ranking.meta?.retrievedAt} fromCache={ranking.meta?.fromCache} />
@@ -73,7 +73,7 @@ export default function AgenciesPage() {
           <div className="mb-4 grid gap-4 xl:grid-cols-2">
             <Panel>
               <PanelHeader title="Top vendors at this agency" subtitle="Your competition inside this buyer" />
-              <div className="p-3"><HorizontalBars data={detail.data.vendors.slice(0, 10)} /></div>
+              <div className="p-3"><HorizontalBars multicolor data={detail.data.vendors.slice(0, 10)} /></div>
             </Panel>
             <Panel>
               <PanelHeader title="Spending history" subtitle="Obligations by fiscal year for this filter slice" />
@@ -93,7 +93,7 @@ export default function AgenciesPage() {
           <div className="grid gap-4 xl:grid-cols-2">
             <Panel>
               <PanelHeader title="What this agency buys" subtitle="NAICS distribution inside your filters" />
-              <div className="p-3"><VerticalBars data={detail.data.naics.slice(0, 8).map((n) => ({ name: n.code ?? n.name, amount: n.amount }))} /></div>
+              <div className="p-3"><VerticalBars multicolor data={detail.data.naics.slice(0, 8).map((n) => ({ name: n.code ?? n.name, amount: n.amount }))} /></div>
               <div className="border-t border-line px-4 py-2.5">
                 {detail.data.naics.slice(0, 5).map((n) => (
                   <p key={n.name} className="truncate text-[10px] text-muted"><span className="tabular font-medium text-fg">{n.code}</span> {n.name}</p>
@@ -102,7 +102,7 @@ export default function AgenciesPage() {
             </Panel>
             <Panel>
               <PanelHeader title="Where the work is performed" subtitle="Place-of-performance distribution" />
-              <div className="p-3"><HorizontalBars data={detail.data.states.slice(0, 10).map((s) => ({ name: s.name, amount: s.amount }))} height={280} color="#818cf8" /></div>
+              <div className="p-3"><HorizontalBars multicolor data={detail.data.states.slice(0, 10).map((s) => ({ name: s.name, amount: s.amount }))} height={280} color="#818cf8" /></div>
               <div className="border-t border-line px-4 py-3">
                 <p className="text-[10px] text-muted">Small-business set-aside obligations: <span className="tabular font-semibold text-good">{money(detail.data.setAsideObligations)}</span></p>
               </div>

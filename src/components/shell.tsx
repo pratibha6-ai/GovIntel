@@ -11,15 +11,15 @@ import { Button, cn } from './ui';
 import { dateTime } from '@/lib/format';
 
 const NAV = [
-  { href: '/', label: 'Overview', icon: LayoutDashboard },
-  { href: '/vendors', label: 'Vendor Competition', icon: Swords },
-  { href: '/agencies', label: 'Agency Intelligence', icon: Landmark },
-  { href: '/states', label: 'State Analytics', icon: Map },
-  { href: '/federal', label: 'Federal Analytics', icon: Flag },
-  { href: '/naics', label: 'NAICS Explorer', icon: Boxes },
-  { href: '/records', label: 'Procurement Records', icon: Table2 },
-  { href: '/sources', label: 'Data Sources', icon: Database },
-  { href: '/settings', label: 'Settings', icon: SettingsIcon },
+  { href: '/', label: 'Overview', icon: LayoutDashboard, tint: 'var(--accent)' },
+  { href: '/vendors', label: 'Vendor Competition', icon: Swords, tint: 'var(--violet)' },
+  { href: '/agencies', label: 'Agency Intelligence', icon: Landmark, tint: 'var(--pink)' },
+  { href: '/states', label: 'State Analytics', icon: Map, tint: 'var(--good)' },
+  { href: '/federal', label: 'Federal Analytics', icon: Flag, tint: 'var(--accent2)' },
+  { href: '/naics', label: 'NAICS Explorer', icon: Boxes, tint: 'var(--warn)' },
+  { href: '/records', label: 'Procurement Records', icon: Table2, tint: 'var(--accent)' },
+  { href: '/sources', label: 'Data Sources', icon: Database, tint: 'var(--violet)' },
+  { href: '/settings', label: 'Settings', icon: SettingsIcon, tint: 'var(--muted)' },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -41,16 +41,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-60 shrink-0 flex-col border-r border-line bg-surface transition-transform lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-line bg-surface/95 shadow-e2 backdrop-blur-sm transition-transform lg:static lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-14 items-center gap-2.5 border-b border-line px-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent2 text-[rgb(7,12,24)]">
-            <Activity size={17} strokeWidth={2.6} />
+        <div className="flex h-16 items-center gap-2.5 border-b border-line px-4">
+          <div
+            className="chip-3d flex h-9 w-9 items-center justify-center rounded-xl text-white"
+            style={{ ['--tint' as string]: 'var(--accent)' }}
+          >
+            <Activity size={18} strokeWidth={2.6} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold leading-tight tracking-tight text-fg">GovIntel</p>
+            <p className="grad-text text-[15px] font-extrabold leading-tight tracking-tight">GovIntel</p>
             <p className="truncate text-[9px] uppercase tracking-[0.14em] text-muted">Procurement Intelligence</p>
           </div>
           <button className="ml-auto text-muted lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu">
@@ -66,14 +69,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
+                style={{ ['--tint' as string]: item.tint }}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
-                  active ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface2 hover:text-fg',
+                  'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-xs font-medium transition-all duration-150',
+                  active
+                    ? 'bg-[rgb(var(--tint)/.14)] text-fg shadow-e1 ring-1 ring-[rgb(var(--tint)/.4)]'
+                    : 'text-muted hover:bg-surface2 hover:text-fg',
                 )}
               >
-                <Icon size={15} strokeWidth={2} className="shrink-0" />
+                <span
+                  className={cn(
+                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all',
+                    active
+                      ? 'chip-3d text-white'
+                      : 'bg-surface3 text-muted group-hover:text-[rgb(var(--tint))]',
+                  )}
+                >
+                  <Icon size={14} strokeWidth={2.2} />
+                </span>
                 <span className="truncate">{item.label}</span>
-                {active ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+                {active ? (
+                  <span className="ml-auto h-5 w-1 rounded-full bg-[rgb(var(--tint))] shadow-[0_0_8px_rgb(var(--tint)/.8)]" />
+                ) : null}
               </Link>
             );
           })}
@@ -86,23 +104,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {open ? <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setOpen(false)} /> : null}
+      {open ? <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} /> : null}
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur sm:px-4">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/85 px-3 shadow-e1 backdrop-blur-md sm:px-4">
           <button className="text-muted lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={19} />
           </button>
 
-          <div className="hidden items-center gap-0.5 rounded-lg border border-line bg-surface2 p-0.5 sm:flex">
+          <div className="well hidden items-center gap-0.5 rounded-xl border border-line p-1 sm:flex">
             {(['federal', 'state', 'combined'] as const).map((lv) => (
               <button
                 key={lv}
                 onClick={() => patch({ level: lv })}
+                aria-pressed={filters.level === lv}
                 className={cn(
-                  'rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors',
-                  filters.level === lv ? 'bg-accent text-[rgb(7,12,24)]' : 'text-muted hover:text-fg',
+                  'rounded-lg px-3 py-1.5 text-[11px] font-semibold capitalize transition-all duration-150',
+                  filters.level === lv
+                    ? 'bg-grad-accent text-white shadow-e1'
+                    : 'text-muted hover:bg-surface2 hover:text-fg',
                 )}
               >
                 {lv}
@@ -118,13 +139,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <RefreshCw size={12} className={spin ? 'animate-spin' : ''} />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <Button size="sm" variant="ghost" onClick={toggleTheme} aria-label="Toggle colour theme">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className={theme === 'dark' ? 'text-warn hover:text-warn' : 'text-violet hover:text-violet'}
+            >
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </Button>
           </div>
         </header>
 
-        <main className="panel-glow min-w-0 flex-1 p-3 sm:p-4 lg:p-5">{children}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-4 lg:p-5">{children}</main>
 
         <footer className="border-t border-line px-4 py-3">
           <p className="text-[10px] leading-relaxed text-muted">

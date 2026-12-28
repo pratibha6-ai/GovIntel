@@ -40,6 +40,12 @@ function Tree({ nodes, selected, onToggle, depth = 0 }: { nodes: NaicsNode[]; se
   );
 }
 
+/** Hue cycle for the category grid — purely presentational. */
+const CAT_TINTS = [
+  'var(--accent)', 'var(--accent2)', 'var(--violet)', 'var(--good)',
+  'var(--warn)', 'var(--pink)', 'var(--bad)', 'var(--muted)',
+];
+
 export default function NaicsPage() {
   const { filters, patch } = useFilters();
   const [q, setQ] = React.useState('');
@@ -87,8 +93,19 @@ export default function NaicsPage() {
             info="Agencies code similar work inconsistently. Treat these as a starting set and refine with the registry search." />
           <div className="max-h-[480px] overflow-y-auto p-3">
             <div className="grid gap-2 sm:grid-cols-2">
-              {CATEGORIES.filter((c) => c.codes.length).map((c) => (
-                <div key={c.id} className={cn('rounded-lg border p-2.5', filters.categoryId === c.id ? 'border-accent/40 bg-accent/5' : 'border-line')}>
+              {CATEGORIES.filter((c) => c.codes.length).map((c, ci) => (
+                <div
+                  key={c.id}
+                  style={{ ['--tint' as string]: CAT_TINTS[ci % CAT_TINTS.length] }}
+                  className={cn(
+                    'lift relative overflow-hidden rounded-xl border p-2.5 pl-3 transition-colors',
+                    filters.categoryId === c.id
+                      ? 'border-[rgb(var(--tint)/.55)] bg-[rgb(var(--tint)/.1)] shadow-e1'
+                      : 'border-line card-3d',
+                  )}
+                >
+                  {/* Colour spine makes the 20 categories scannable at a glance. */}
+                  <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[rgb(var(--tint))]" />
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[11px] font-semibold text-fg">{c.name}</p>
                     <Button size="sm" variant="ghost" onClick={() => patch({ categoryId: c.id, naics: c.codes.map((x) => x.code) })}>Use</Button>
@@ -97,7 +114,7 @@ export default function NaicsPage() {
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {c.codes.map((code) => (
                       <button key={code.code} onClick={() => toggle(code.code)} title={code.description}
-                        className={cn('rounded border px-1.5 py-0.5 text-[10px] tabular transition-colors', filters.naics.includes(code.code) ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg')}>
+                        className={cn('rounded-md border px-1.5 py-0.5 text-[10px] tabular transition-colors', filters.naics.includes(code.code) ? 'border-[rgb(var(--tint)/.5)] bg-[rgb(var(--tint)/.16)] text-[rgb(var(--tint))] font-semibold' : 'border-line text-muted hover:border-[rgb(var(--tint)/.4)] hover:text-fg')}>
                         {code.code}
                       </button>
                     ))}
