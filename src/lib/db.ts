@@ -13,6 +13,33 @@ export function dbConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }
 
+/**
+ * Hosted Postgres (Supabase, Neon) requires TLS; a local or self-hosted server
+ * usually has none and rejects the handshake outright with "The server does not
+ * support SSL connections". Forcing TLS unconditionally therefore breaks local
+ * development silently, so the mode is derived from the connection string.
+ */
+export function needsSsl(url: string | undefined): boolean {
+  if (!url) return false;
+  const lowered = url.toLowerCase();
+  if (/[?&]sslmode=(disable|allow)/.test(lowered)) return false;
+  if (/[?&]ssl=(false|0)/.test(lowered)) return false;
+  if (/[?&]sslmode=(require|verify-ca|verify-full|prefer)/.test(lowered)) return true;
+
+  // Unix-socket connections (host=/var/run/...) are local by definition.
+  if (/[?&]host=%2f|[?&]host=\//.test(lowered)) return false;
+
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local')) {
+      return false;
+    }
+  } catch {
+    if (lowered.includes('localhost') || lowered.includes('127.0.0.1')) return false;
+  }
+  return true;
+}
+
 async function getPool(): Promise<Pool | null> {
   if (!dbConfigured()) return null;
   if (pool || initTried) return pool;
@@ -24,7 +51,7 @@ async function getPool(): Promise<Pool | null> {
       max: 3,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 8_000,
-      ssl: process.env.DATABASE_URL?.includes('localhost') ? undefined : { rejectUnauthorized: false },
+      ssl: needsSsl(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined,
     });
     pool.on('error', (e) => {
       lastError = e.message;
