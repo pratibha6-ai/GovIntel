@@ -1,0 +1,7 @@
+# Not needed to build or run the web app — keeps uploads small.
+# (The ETL and migrations still ship in the Git repo.)
+etl/output/
+**/__pycache__/
+*.pyc
+.venv/
+venv/

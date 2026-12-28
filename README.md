@@ -8,6 +8,8 @@ Federal award data comes from **USAspending.gov**; state data comes from the ope
 that states actually publish. Where a state publishes nothing machine-readable, GovIntel says so
 rather than inventing numbers.
 
+**Live:** <https://govintel-zeta.vercel.app>
+
 ![Stack](https://img.shields.io/badge/Next.js-15-black) ![TS](https://img.shields.io/badge/TypeScript-strict-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
