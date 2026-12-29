@@ -303,7 +303,183 @@ const delaware = (source: StateSource): StateConnector => ({
   },
 });
 
-const BUILDERS: Record<string, (s: StateSource) => StateConnector> = { TX: texas, NY: newYork, WA: washington, DE: delaware };
+
+// ---------------------------------------------------------------------------
+// New Jersey - YourMoney agency purchasing (state-aggregated, fiscal year)
+// ---------------------------------------------------------------------------
+const newJersey = (source: StateSource): StateConnector => ({
+  code: 'NJ',
+  source,
+  amountBasis: 'Fiscal-year-to-date purchasing recorded by NJ agencies, pre-aggregated by vendor, department and commodity sector.',
+  keywordField: 'commodity_sector_desc',
+  async totals(q) {
+    // fiscal_year is published as text, so the range is compared as text.
+    const where = `fiscal_year between '${q.fyStart}' and '${q.fyEnd}'${keywordClause('commodity_sector_desc', q.keyword)}${vendorClause('vendor_name', q.vendor)}`;
+    const rows = await soql<{ total: string; records: string }>(source.apiEndpoint!, { $select: 'sum(ytd_amt) as total, count(1) as records', $where: where }, 'New Jersey Open Data');
+    return { obligations: n(rows[0]?.total), records: n(rows[0]?.records), smallBusinessObligations: null, smallBusinessLabel: null };
+  },
+  async trend(q) {
+    const rows = await soql<{ fiscal_year: string; total: string }>(source.apiEndpoint!, {
+      $select: 'fiscal_year, sum(ytd_amt) as total',
+      $where: `fiscal_year between '${q.fyStart}' and '${q.fyEnd}'${keywordClause('commodity_sector_desc', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'fiscal_year', $order: 'fiscal_year',
+    }, 'New Jersey Open Data');
+    return rows.map((r) => ({ period: `FY${r.fiscal_year}`, amount: n(r.total) }));
+  },
+  async vendors(q) {
+    const rows = await soql<{ vendor_name: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'vendor_name, sum(ytd_amt) as total, count(1) as records',
+      $where: `fiscal_year between '${q.fyStart}' and '${q.fyEnd}'${keywordClause('commodity_sector_desc', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'vendor_name', $having: 'sum(ytd_amt) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'New Jersey Open Data');
+    return rows.filter((r) => r.vendor_name).map((r) => ({ name: r.vendor_name, amount: n(r.total), count: n(r.records) }));
+  },
+  async agencies(q) {
+    const rows = await soql<{ department_agency_desc: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'department_agency_desc, sum(ytd_amt) as total, count(1) as records',
+      $where: `fiscal_year between '${q.fyStart}' and '${q.fyEnd}'${keywordClause('commodity_sector_desc', q.keyword)}`,
+      $group: 'department_agency_desc', $having: 'sum(ytd_amt) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'New Jersey Open Data');
+    return rows.filter((r) => r.department_agency_desc).map((r) => ({ name: r.department_agency_desc, amount: n(r.total), count: n(r.records) }));
+  },
+  async records(q) {
+    const rows = await soql<Record<string, string>>(source.apiEndpoint!, {
+      $select: 'fiscal_year, department_agency_desc, commodity_sector_desc, vendor_name, ytd_amt',
+      $where: `fiscal_year between '${q.fyStart}' and '${q.fyEnd}'${keywordClause('commodity_sector_desc', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $order: 'ytd_amt desc', $limit: String(q.limit ?? 50),
+    }, 'New Jersey Open Data');
+    return rows.map((r) => ({
+      awardId: '\u2014', internalId: null, recipient: r.vendor_name ?? 'Unknown', recipientUei: null,
+      agency: r.department_agency_desc ?? 'Unknown', subAgency: null, amount: n(r.ytd_amt), outlays: null,
+      description: r.commodity_sector_desc ?? null, contractType: 'Agency purchasing (fiscal-year total)',
+      naics: null, naicsDescription: null, psc: null, startDate: null, endDate: null, state: 'NJ',
+      setAside: null, source: 'New Jersey YourMoney (agency purchasing)', sourceUrl: source.apiDocs ?? source.portalUrl,
+    }));
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Oregon - OregonBuys purchase orders (fiscal year runs Jul-Jun)
+// ---------------------------------------------------------------------------
+const fyWindow = (fyStart: number, fyEnd: number) => ({
+  from: `${Math.min(fyStart, fyEnd) - 1}-07-01`,
+  to: `${Math.max(fyStart, fyEnd)}-07-01`,
+});
+
+const oregon = (source: StateSource): StateConnector => ({
+  code: 'OR',
+  source,
+  amountBasis: 'Purchase-order total published through OregonBuys. An order value, not disbursed cash.',
+  keywordField: 'short_description',
+  async totals(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const where = `sent_date >= '${from}' AND sent_date < '${to}'${keywordClause('short_description', q.keyword)}${vendorClause('vendor_name', q.vendor)}`;
+    const rows = await soql<{ total: string; records: string }>(source.apiEndpoint!, { $select: 'sum(purchase_order_total_amount) as total, count(1) as records', $where: where }, 'Oregon Open Data');
+    return { obligations: n(rows[0]?.total), records: n(rows[0]?.records), smallBusinessObligations: null, smallBusinessLabel: null };
+  },
+  async trend(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ yr: string; total: string }>(source.apiEndpoint!, {
+      $select: 'date_trunc_y(sent_date) as yr, sum(purchase_order_total_amount) as total',
+      $where: `sent_date >= '${from}' AND sent_date < '${to}'${keywordClause('short_description', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'yr', $order: 'yr',
+    }, 'Oregon Open Data');
+    return rows.filter((r) => r.yr).map((r) => ({ period: String(r.yr).slice(0, 4), amount: n(r.total) }));
+  },
+  async vendors(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ vendor_name: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'vendor_name, sum(purchase_order_total_amount) as total, count(1) as records',
+      $where: `sent_date >= '${from}' AND sent_date < '${to}'${keywordClause('short_description', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'vendor_name', $having: 'sum(purchase_order_total_amount) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'Oregon Open Data');
+    return rows.filter((r) => r.vendor_name).map((r) => ({ name: r.vendor_name, amount: n(r.total), count: n(r.records) }));
+  },
+  async agencies(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ org_name: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'org_name, sum(purchase_order_total_amount) as total, count(1) as records',
+      $where: `sent_date >= '${from}' AND sent_date < '${to}'${keywordClause('short_description', q.keyword)}`,
+      $group: 'org_name', $having: 'sum(purchase_order_total_amount) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'Oregon Open Data');
+    return rows.filter((r) => r.org_name).map((r) => ({ name: r.org_name, amount: n(r.total), count: n(r.records) }));
+  },
+  async records(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<Record<string, string>>(source.apiEndpoint!, {
+      $select: 'po_nbr, short_description, vendor_name, org_name, purchase_order_total_amount, sent_date, po_type',
+      $where: `sent_date >= '${from}' AND sent_date < '${to}'${keywordClause('short_description', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $order: 'purchase_order_total_amount desc', $limit: String(q.limit ?? 50),
+    }, 'Oregon Open Data');
+    return rows.map((r) => ({
+      awardId: r.po_nbr ?? '\u2014', internalId: null, recipient: r.vendor_name ?? 'Unknown', recipientUei: null,
+      agency: r.org_name ?? 'Unknown', subAgency: null, amount: n(r.purchase_order_total_amount), outlays: null,
+      description: r.short_description ?? null, contractType: r.po_type ?? 'Purchase order',
+      naics: null, naicsDescription: null, psc: null, startDate: r.sent_date ?? null, endDate: null, state: 'OR',
+      setAside: null, source: 'OregonBuys (purchase orders)', sourceUrl: source.apiDocs ?? source.portalUrl,
+    }));
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Vermont - purchase-order lines (fiscal year runs Jul-Jun, FY2026 onward)
+// ---------------------------------------------------------------------------
+const vermont = (source: StateSource): StateConnector => ({
+  code: 'VT',
+  source,
+  amountBasis: 'Merchandise value of each purchase-order line recorded by Vermont business units.',
+  keywordField: 'item_long_descr',
+  async totals(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const where = `po_date >= '${from}' AND po_date < '${to}'${keywordClause('item_long_descr', q.keyword)}${vendorClause('vendor_name', q.vendor)}`;
+    const rows = await soql<{ total: string; records: string }>(source.apiEndpoint!, { $select: 'sum(merchandise_amt) as total, count(1) as records', $where: where }, 'Vermont Open Data');
+    return { obligations: n(rows[0]?.total), records: n(rows[0]?.records), smallBusinessObligations: null, smallBusinessLabel: null };
+  },
+  async trend(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ yr: string; total: string }>(source.apiEndpoint!, {
+      $select: 'date_trunc_y(po_date) as yr, sum(merchandise_amt) as total',
+      $where: `po_date >= '${from}' AND po_date < '${to}'${keywordClause('item_long_descr', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'yr', $order: 'yr',
+    }, 'Vermont Open Data');
+    return rows.filter((r) => r.yr).map((r) => ({ period: String(r.yr).slice(0, 4), amount: n(r.total) }));
+  },
+  async vendors(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ vendor_name: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'vendor_name, sum(merchandise_amt) as total, count(1) as records',
+      $where: `po_date >= '${from}' AND po_date < '${to}'${keywordClause('item_long_descr', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $group: 'vendor_name', $having: 'sum(merchandise_amt) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'Vermont Open Data');
+    return rows.filter((r) => r.vendor_name).map((r) => ({ name: r.vendor_name, amount: n(r.total), count: n(r.records) }));
+  },
+  async agencies(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<{ business_unit_descr: string; total: string; records: string }>(source.apiEndpoint!, {
+      $select: 'business_unit_descr, sum(merchandise_amt) as total, count(1) as records',
+      $where: `po_date >= '${from}' AND po_date < '${to}'${keywordClause('item_long_descr', q.keyword)}`,
+      $group: 'business_unit_descr', $having: 'sum(merchandise_amt) > 0', $order: 'total desc', $limit: String(q.limit ?? 25),
+    }, 'Vermont Open Data');
+    return rows.filter((r) => r.business_unit_descr).map((r) => ({ name: r.business_unit_descr, amount: n(r.total), count: n(r.records) }));
+  },
+  async records(q) {
+    const { from, to } = fyWindow(q.fyStart, q.fyEnd);
+    const rows = await soql<Record<string, string>>(source.apiEndpoint!, {
+      $select: 'po_id, item_long_descr, vendor_name, business_unit_descr, merchandise_amt, po_date',
+      $where: `po_date >= '${from}' AND po_date < '${to}'${keywordClause('item_long_descr', q.keyword)}${vendorClause('vendor_name', q.vendor)}`,
+      $order: 'merchandise_amt desc', $limit: String(q.limit ?? 50),
+    }, 'Vermont Open Data');
+    return rows.map((r) => ({
+      awardId: r.po_id ?? '\u2014', internalId: null, recipient: r.vendor_name ?? 'Unknown', recipientUei: null,
+      agency: r.business_unit_descr ?? 'Unknown', subAgency: null, amount: n(r.merchandise_amt), outlays: null,
+      description: r.item_long_descr ?? null, contractType: 'Purchase order line',
+      naics: null, naicsDescription: null, psc: null, startDate: r.po_date ?? null, endDate: null, state: 'VT',
+      setAside: null, source: 'Vermont Open Data (purchase orders)', sourceUrl: source.apiDocs ?? source.portalUrl,
+    }));
+  },
+});
+
+const BUILDERS: Record<string, (s: StateSource) => StateConnector> = { TX: texas, NY: newYork, WA: washington, DE: delaware, NJ: newJersey, OR: oregon, VT: vermont };
 
 export function getConnector(code: string): StateConnector | null {
   const src = STATE_SOURCE_BY_CODE[code];

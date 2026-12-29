@@ -1,210 +1,199 @@
-'use client';
-import * as React from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { FilterBar } from '@/components/filter-bar';
-import { useApi, useFilters } from '@/components/providers';
-import { KpiCard } from '@/components/kpi';
-import { FileText, DollarSign, Users, Building2, BadgeCheck, Calculator, Crown, Megaphone } from 'lucide-react';
-import { Panel, PanelHeader, SourceNote, ErrorPanel, Badge, Skeleton } from '@/components/ui';
-import { TrendChart, HorizontalBars, VerticalBars, ShareDonut, SetAsideChart, GroupedCompare } from '@/components/charts';
-import { UsMap, type MapPoint } from '@/components/us-map';
-import { money, num, pct, moneyFull } from '@/lib/format';
-import { toStateCode } from '@/lib/geo';
-import type { OverviewData } from '@/lib/aggregate';
+import Link from 'next/link';
+import {
+  Activity, ArrowRight, BarChart3, Database, Map, ShieldCheck, Swords, Table2, Boxes, Landmark,
+} from 'lucide-react';
 
-export default function OverviewPage() {
-  const { filters } = useFilters();
-  const { data, meta, loading, error, reload } = useApi<OverviewData>('/api/overview');
-  const naics = useApi<{ code: string; obligations: number; awards: number; avgAward: number | null; vendors: number }[]>('/api/naics', { compare: 1 });
+/**
+ * Landing page.
+ *
+ * Deliberately a static server component with zero data fetching: government
+ * APIs can take 20-30s when degraded, and the first thing a visitor sees should
+ * never depend on that. The dashboard itself lives at /overview.
+ */
+export const metadata = {
+  title: 'GovIntel — Who is winning government contracts in your industry?',
+};
 
-  const k = data?.kpis;
-  const showState = filters.level !== 'federal';
+const FEATURES = [
+  { icon: Swords, tint: 'var(--violet)', title: 'Vendor competition', body: 'Rank every recipient, compare vendors head to head, and measure how concentrated the field really is with top-5, top-10 and HHI.' },
+  { icon: Landmark, tint: 'var(--pink)', title: 'Agency intelligence', body: 'See which agencies actually buy your category, how much they spend, and which vendors they favour.' },
+  { icon: Map, tint: 'var(--good)', title: 'Geographic analysis', body: 'Federal spend mapped across all 50 states, plus live integrations with seven state procurement portals.' },
+  { icon: Boxes, tint: 'var(--warn)', title: 'NAICS explorer', body: 'Twenty business categories mapped to NAICS codes, live search against the official registry, and your own custom codes.' },
+  { icon: Table2, tint: 'var(--accent)', title: 'Record-level detail', body: 'Every underlying award, searchable and sortable, each row linking back to its official government record. Export to CSV.' },
+  { icon: ShieldCheck, tint: 'var(--accent2)', title: 'Honest by construction', body: 'Ten integrity rules enforced in code. Missing data reads "not reported" — never invented, never quietly filled in.' },
+];
 
-  const mapPoints: MapPoint[] = React.useMemo(() => {
-    const pts = new Map<string, MapPoint>();
-    for (const s of data?.states ?? []) {
-      const code = toStateCode(s.code ?? s.name);
-      if (code) pts.set(code, { code, name: s.name, amount: s.amount, note: 'Federal place-of-performance obligations' });
-    }
-    for (const s of data?.stateCoverage ?? []) {
-      const prev = pts.get(s.code);
-      pts.set(s.code, {
-        code: s.code, name: s.state,
-        amount: (prev?.amount ?? 0) + s.obligations,
-        contracts: s.records,
-        note: prev ? 'Federal + integrated state portal' : 'State portal data only',
-      });
-    }
-    return [...pts.values()];
-  }, [data]);
+const STATS = [
+  { value: '100%', label: 'Official government APIs' },
+  { value: '51', label: 'Jurisdictions catalogued' },
+  { value: '7', label: 'Live state integrations' },
+  { value: '$0', label: 'Cost — no API key needed' },
+];
 
+export default function LandingPage() {
   return (
-    <div className="mx-auto max-w-[1600px]">
-      <header className="mb-4">
-        <h1 className="text-lg font-bold tracking-tight text-fg">Procurement Overview</h1>
-        <p className="mt-0.5 text-xs text-muted">
-          Live competition intelligence for your category, built from official award data.
-        </p>
-      </header>
-
-      <FilterBar />
-
-      {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
-
-      {data?.errors?.length ? (
-        <Panel className="mb-4 border-warn/30 bg-warn/5">
-          <div className="flex gap-2 p-3">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
-            <div>
-              <p className="text-xs font-semibold text-warn">Some widgets could not load</p>
-              <ul className="mt-1 space-y-0.5">
-                {data.errors.slice(0, 5).map((e, i) => (
-                  <li key={i} className="text-[10px] text-muted"><span className="font-medium text-fg">{e.widget}</span>: {e.message}</li>
-                ))}
-              </ul>
-            </div>
+    <main className="min-h-screen bg-bg text-fg">
+      {/* ---------------------------------------------------------------- hero */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(1100px 520px at 18% -10%, rgb(var(--accent) / .22), transparent 70%), radial-gradient(900px 480px at 88% 8%, rgb(var(--violet) / .20), transparent 72%)',
+          }}
+        />
+        <div className="relative mx-auto flex max-w-[1180px] flex-col items-center px-6 pb-20 pt-20 text-center sm:pt-28">
+          <div className="mb-7 flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-4 py-1.5 text-xs text-muted backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full opacity-70" style={{ background: 'rgb(var(--good))' }} />
+            </span>
+            Live data from USAspending.gov — no signup, no API key
           </div>
-        </Panel>
-      ) : null}
 
-      {/* KPIs */}
-      <section className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        <KpiCard label="Total Awards" value={k?.awardCount ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
-          tone="blue" icon={<FileText size={14} />}
-          hint="Distinct awards with transaction activity inside the selected period (USAspending spending_by_award_count). Not a sum of transactions." />
-        <KpiCard label="Total Obligations" value={k?.obligations ?? null} format={money} loading={loading} tone="cyan" icon={<DollarSign size={14} />}
-          hint="Sum of transaction obligations recorded in the period. This is money actually obligated — NOT contract ceiling value." />
-        <KpiCard label="Unique Vendors" value={k?.uniqueVendors ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
-          tone="violet" icon={<Users size={14} />}
-          suffix={k?.uniqueVendorsPartial ? '+' : undefined}
-          hint="Distinct prime recipients retrieved for this slice. A '+' means more exist upstream than were fetched, so treat it as a floor." />
-        <KpiCard label="Agencies" value={k?.uniqueAgencies ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
-          tone="pink" icon={<Building2 size={14} />}
-          suffix={k?.uniqueAgenciesPartial ? '+' : undefined} hint="Distinct top-tier awarding agencies buying in this slice." />
-        <KpiCard label="Set-Aside Value" value={k?.setAsideObligations ?? null} format={money} loading={loading} tone="green" icon={<BadgeCheck size={14} />}
-          sub={k?.setAsideShare != null ? `${pct(k.setAsideShare)} of obligations` : undefined}
-          hint="Obligations on awards carrying a FAR small-business set-aside code. Vendors can be small without a set-aside, so this understates total small-business work." />
-        <KpiCard label="Avg per Award" value={k?.avgAward ?? null} format={money} loading={loading} tone="slate" icon={<Calculator size={14} />}
-          hint="Period obligations divided by award count. A rough sizing signal, not an official contract value." />
-        <KpiCard label="Top Vendor Share" value={k?.topVendorShare != null ? k.topVendorShare * 100 : null} format={(n) => `${(n ?? 0).toFixed(1)}`} suffix="%" loading={loading}
-          tone={k?.topVendorShare && k.topVendorShare > 0.3 ? 'red' : 'amber'} icon={<Crown size={14} />} sub={k?.topVendorName ?? undefined}
-          hint="Largest single recipient's share of obligations within this filtered slice only." />
-        <KpiCard label="Open Opportunities" value={k?.openOpportunities ?? null} format={(n) => num(Math.round(n ?? 0))} loading={loading}
-          tone="amber" icon={<Megaphone size={14} />}
-          sub={k?.opportunitiesConfigured ? 'SAM.gov, last 60 days' : 'SAM.gov key not configured'}
-          hint="Active solicitations from SAM.gov. Requires a free api.data.gov key; kept separate from award analytics." />
+          <h1 className="max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+            Who is winning{' '}
+            <span className="grad-text">government contracts</span>{' '}
+            in your industry?
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg">
+            GovIntel turns official federal and state procurement data into competition
+            intelligence — vendor market share, agency spending, small-business set-asides
+            and concentration metrics. Built entirely on public government APIs.
+          </p>
+
+          <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
+            <Link
+              href="/overview"
+              className="btn-3d group inline-flex h-12 items-center gap-2 rounded-xl px-7 text-sm font-semibold text-white shadow-e2"
+              style={{ background: 'linear-gradient(135deg, rgb(var(--accent)), rgb(var(--violet)))' }}
+            >
+              Get Started
+              <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href="/sources"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-line bg-surface2 px-6 text-sm font-medium text-fg transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <Database size={16} />
+              See the data sources
+            </Link>
+          </div>
+
+          <dl className="mt-16 grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+            {STATS.map((s) => (
+              <div key={s.label} className="card-3d rounded-xl p-4">
+                <dt className="text-2xl font-semibold tabular grad-text">{s.value}</dt>
+                <dd className="mt-1 text-[11px] leading-snug text-muted">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
-      {/* Trend */}
-      <Panel className="mb-4">
-        <PanelHeader title="Government Spending Trend" subtitle="Obligations by fiscal year for the selected category"
-          info="Federal and state series are drawn separately and never summed: their coverage is not equivalent."
-          right={<Badge tone="accent">{filters.naics.length} NAICS</Badge>} />
-        <div className="p-3">
-          {loading ? <Skeleton className="h-[260px] w-full" /> : <TrendChart data={data?.trend ?? []} showState={showState} />}
+      {/* ------------------------------------------------------------ features */}
+      <section className="mx-auto max-w-[1180px] px-6 pb-20">
+        <h2 className="mb-2 text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+          Everything you need to size up a market
+        </h2>
+        <p className="mx-auto mb-12 max-w-xl text-center text-sm text-muted">
+          Nine analysis surfaces, all driven by the same filter set: business category,
+          NAICS codes, fiscal years and jurisdiction.
+        </p>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <article
+              key={f.title}
+              className="card-3d lift aura relative rounded-2xl p-6"
+              style={{ ['--tint' as string]: f.tint }}
+            >
+              <span
+                className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl"
+                style={{ background: 'rgb(var(--tint) / .16)', color: 'rgb(var(--tint))' }}
+              >
+                <f.icon size={19} />
+              </span>
+              <h3 className="mb-2 text-sm font-semibold">{f.title}</h3>
+              <p className="text-[13px] leading-relaxed text-muted">{f.body}</p>
+            </article>
+          ))}
         </div>
-        <SourceNote notes={meta?.notes} source={meta?.source} retrievedAt={meta?.retrievedAt} fromCache={meta?.fromCache} />
-      </Panel>
+      </section>
 
-      {/* Vendors + market share */}
-      <div className="mb-4 grid gap-4 xl:grid-cols-2">
-        <Panel>
-          <PanelHeader title="Top 10 Government Vendors" subtitle="Prime recipients ranked by obligations in this slice" />
-          <div className="p-3">
-            {loading ? <Skeleton className="h-[300px] w-full" /> : <HorizontalBars multicolor data={data?.topVendors ?? []} />}
-          </div>
-          <SourceNote notes={['Prime recipients only — subcontractors are not represented in these totals.']} />
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Vendor Market Share" subtitle="Concentration within the selected slice"
-            info="Share = vendor obligations ÷ total obligations for your current filters, not the whole federal market." />
-          <div className="p-3">
-            {loading ? <Skeleton className="h-[300px] w-full" /> : <ShareDonut data={data?.topVendors ?? []} total={data?.kpis.obligations ?? 0} />}
-          </div>
-          {data?.concentration ? (
-            <div className="grid grid-cols-4 gap-2 border-t border-line px-4 py-3">
-              {[
-                { l: 'Top 1', v: pct(data.concentration.top1Share) },
-                { l: 'Top 5', v: pct(data.concentration.top5Share) },
-                { l: 'Top 10', v: pct(data.concentration.top10Share) },
-                { l: 'HHI', v: data.concentration.hhi != null ? num(data.concentration.hhi) : '—' },
-              ].map((s) => (
-                <div key={s.l}>
-                  <p className="text-[9px] uppercase tracking-wider text-muted">{s.l}</p>
-                  <p className="tabular text-sm font-bold text-fg">{s.v}</p>
-                </div>
-              ))}
-            </div>
-          ) : null}
-          <SourceNote notes={data?.concentration ? [data.concentration.basis, data.concentration.hhiLabel ? `HHI reading: ${data.concentration.hhiLabel} (DOJ/FTC thresholds: <1500 unconcentrated, 1500–2500 moderate, >2500 high).` : ''].filter(Boolean) : undefined} />
-        </Panel>
-      </div>
-
-      {/* Agencies + small business */}
-      <div className="mb-4 grid gap-4 xl:grid-cols-2">
-        <Panel>
-          <PanelHeader title="Agency-wise Contract Distribution" subtitle="Which agencies award the most in this category" />
-          <div className="p-3">
-            {loading ? <Skeleton className="h-[260px] w-full" /> : <VerticalBars multicolor data={(data?.agencies ?? []).slice(0, 10).map((a) => ({ name: a.name, amount: a.amount }))} />}
-          </div>
-          <SourceNote notes={['Awarding agencies at top tier. An agency may fund work executed by another agency.']} />
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Small Business Participation" subtitle="Set-aside vs other obligations"
-            info="Based on FAR set-aside codes present on the award. Absence of a set-aside does not mean the vendor is large." />
-          <div className="p-3">
-            {loading ? <Skeleton className="h-[240px] w-full" /> : <SetAsideChart setAside={data?.setAside.setAsideObligations ?? 0} other={data?.setAside.otherObligations ?? 0} />}
-          </div>
-          <div className="border-t border-line px-4 py-3">
-            <p className="text-[10px] text-muted">
-              Set-aside obligations: <span className="tabular font-semibold text-good">{moneyFull(data?.setAside.setAsideObligations ?? null)}</span>
-              {k?.setAsideShare != null ? <> · {pct(k.setAsideShare)} of the slice</> : null}
+      {/* ------------------------------------------------------------ integrity */}
+      <section className="border-y border-line bg-surface/40">
+        <div className="mx-auto grid max-w-[1180px] items-center gap-10 px-6 py-16 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Numbers you can take to a bid meeting
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              Procurement analytics are easy to get subtly wrong. Contract ceilings get
+              summed as if they were spending, federal and state figures get added together
+              though they measure different things, and market share gets quoted without
+              saying what it is a share of. GovIntel refuses to do any of that.
             </p>
+            <Link
+              href="/settings"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+            >
+              Read all ten integrity rules
+              <ArrowRight size={14} />
+            </Link>
           </div>
-        </Panel>
-      </div>
 
-      {/* Map */}
-      <Panel className="mb-4">
-        <PanelHeader title="State Procurement Activity" subtitle="Federal place-of-performance obligations, plus integrated state portals"
-          info="Federal values are place of performance, not vendor headquarters. State-portal values only exist for integrated states." />
-        {loading ? <Skeleton className="m-3 h-[420px]" /> : <UsMap points={mapPoints} />}
-        <SourceNote notes={['Only states with an accessible structured dataset contribute state-portal values; all others show federal data only.']} />
-      </Panel>
-
-      {/* NAICS comparison */}
-      <Panel>
-        <PanelHeader title="Procurement Category Comparison" subtitle="Your selected NAICS codes side by side" />
-        <div className="p-3">
-          {naics.loading ? <Skeleton className="h-[280px] w-full" /> : <GroupedCompare data={naics.data ?? []} />}
+          <ul className="space-y-2.5">
+            {[
+              'Every figure traces back to an official government API',
+              'Missing data reads “not reported” — never invented',
+              'Federal and state series are never summed together',
+              'Award ceiling is never confused with money spent',
+              'Market share always states what it is relative to',
+            ].map((rule) => (
+              <li key={rule} className="flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-[13px]">
+                <ShieldCheck size={15} className="mt-0.5 shrink-0" style={{ color: 'rgb(var(--good))' }} />
+                <span className="text-muted">{rule}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        {naics.data?.length ? (
-          <div className="overflow-x-auto border-t border-line">
-            <table className="w-full min-w-[640px] text-left text-[11px]">
-              <thead>
-                <tr className="border-b border-line bg-surface2/50 text-[10px] uppercase tracking-wider text-muted">
-                  <th className="px-3 py-2">NAICS</th><th className="px-3 py-2">Obligations</th><th className="px-3 py-2">Awards</th>
-                  <th className="px-3 py-2">Avg award</th><th className="px-3 py-2">Vendors</th>
-                </tr>
-              </thead>
-              <tbody>
-                {naics.data.map((r) => (
-                  <tr key={r.code} className="border-b border-line/60">
-                    <td className="px-3 py-2 font-medium text-fg">{r.code}</td>
-                    <td className="tabular px-3 py-2 text-accent">{money(r.obligations)}</td>
-                    <td className="tabular px-3 py-2">{num(r.awards)}</td>
-                    <td className="tabular px-3 py-2">{money(r.avgAward)}</td>
-                    <td className="tabular px-3 py-2">{num(r.vendors)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-        <SourceNote notes={naics.meta?.notes} source={naics.meta?.source} retrievedAt={naics.meta?.retrievedAt} />
-      </Panel>
-    </div>
+      </section>
+
+      {/* ----------------------------------------------------------------- cta */}
+      <section className="mx-auto max-w-[1180px] px-6 py-20 text-center">
+        <BarChart3 size={30} className="mx-auto mb-5" style={{ color: 'rgb(var(--accent))' }} />
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Start exploring the data
+        </h2>
+        <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
+          No account, no API key, no configuration. Pick a business category and the
+          dashboard builds itself from live government records.
+        </p>
+        <Link
+          href="/overview"
+          className="btn-3d group mt-8 inline-flex h-12 items-center gap-2 rounded-xl px-7 text-sm font-semibold text-white shadow-e2"
+          style={{ background: 'linear-gradient(135deg, rgb(var(--accent)), rgb(var(--violet)))' }}
+        >
+          Get Started
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </section>
+
+      {/* -------------------------------------------------------------- footer */}
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-4 px-6 py-8 text-xs text-muted sm:flex-row">
+          <span className="inline-flex items-center gap-2">
+            <Activity size={15} style={{ color: 'rgb(var(--accent))' }} />
+            <strong className="font-semibold text-fg">GovIntel</strong> · Procurement Intelligence
+          </span>
+          <span>
+            Data: USAspending.gov and state open-data portals. Verify against the primary
+            source before relying on a figure.
+          </span>
+        </div>
+      </footer>
+    </main>
   );
 }

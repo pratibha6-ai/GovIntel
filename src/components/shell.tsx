@@ -11,7 +11,7 @@ import { Button, cn } from './ui';
 import { dateTime } from '@/lib/format';
 
 const NAV = [
-  { href: '/', label: 'Overview', icon: LayoutDashboard, tint: 'var(--accent)' },
+  { href: '/overview', label: 'Overview', icon: LayoutDashboard, tint: 'var(--accent)' },
   { href: '/vendors', label: 'Vendor Competition', icon: Swords, tint: 'var(--violet)' },
   { href: '/agencies', label: 'Agency Intelligence', icon: Landmark, tint: 'var(--pink)' },
   { href: '/states', label: 'State Analytics', icon: Map, tint: 'var(--good)' },
@@ -24,6 +24,11 @@ const NAV = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  // The landing page is a standalone marketing surface: no sidebar, no filter
+  // chrome, and no data fetching, so it paints instantly even when the
+  // upstream government APIs are slow.
+  if (pathname === '/') return <>{children}</>;
   const { refresh, lastUpdated, theme, toggleTheme, filters, patch } = useFilters();
   const [open, setOpen] = React.useState(false);
   const [spin, setSpin] = React.useState(false);
