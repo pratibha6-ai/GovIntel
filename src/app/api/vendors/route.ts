@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     if (profile) {
       const key = cacheKey(['vendor-profile', filters, profile]);
       const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, () => vendorProfile(filters, profile), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
+      return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['Vendor matching uses USAspending recipient_search_text, which matches on recipient name and may group differently-registered affiliates.'] });
     }
 
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       const names = compare.split('|').map((s) => s.trim()).filter(Boolean).slice(0, 5);
       const key = cacheKey(['vendor-compare', filters, names]);
       const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => Promise.all(names.map((n) => vendorProfile(filters, n))), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
+      return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['All compared vendors use the identical filter slice, so figures are directly comparable with each other.'] });
     }
 
@@ -74,7 +74,7 @@ export async function GET(req: Request) {
       return { vendors: ranked, total: grand, concentration: concentration({ top: rows, total: grand, partial: page.partial }), errors };
     }, force);
 
-    return envelope(data, {
+    return envelope(data, { cdnSeconds: force ? 0 : 600,
       source: filters.level === 'state' ? 'State open-data portals' : USASPENDING.name,
       sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale, errors: data.errors,
       notes: [

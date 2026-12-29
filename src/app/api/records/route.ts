@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       return { rows: res.rows, hasNext: res.hasNext, page, limit };
     }, force);
 
-    return envelope(data, {
+    return envelope(data, { cdnSeconds: force ? 0 : 600,
       source: filters.level === 'state' ? 'State open-data portals' : USASPENDING.name,
       sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
       notes: [

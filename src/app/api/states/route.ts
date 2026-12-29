@@ -53,7 +53,7 @@ export async function GET(req: Request) {
       return { federalByState, stateByCode, keyword: st?.keyword ?? null, registry: STATE_SOURCES, coverage: coverageSummary(), errors };
     }, force);
 
-    return envelope(data, {
+    return envelope(data, { cdnSeconds: force ? 0 : 600,
       source: 'USAspending.gov + state open-data portals', sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale, errors: data.errors,
       notes: [
         'Federal map values are place-of-performance obligations from USAspending.',

@@ -21,8 +21,9 @@ export async function GET() {
       usaspending = { ok: false, ms: Date.now() - started, error: (e as Error).message };
     }
     return envelope(
-      { status: usaspending.ok ? 'ok' : 'degraded', usaspending, sam: { configured: samConfigured() }, database: await dbStatus(), cache: cacheStats(), checkedAt: new Date().toISOString() },
-      { source: 'GovIntel', sourceUrl: 'https://api.usaspending.gov/' },
+      {
+      status: usaspending.ok ? 'ok' : 'degraded', usaspending, sam: { configured: samConfigured() }, database: await dbStatus(), cache: cacheStats(), checkedAt: new Date().toISOString() },
+      { cdnSeconds: 0, source: 'GovIntel', sourceUrl: 'https://api.usaspending.gov/' },
     );
   } catch (e) {
     return fail(e);

@@ -15,7 +15,7 @@ export async function GET(req: Request) {
 
     if (sp.get('list') === '1') {
       const { data, fromCache, retrievedAt, stale } = await cached(cacheKey(['agency-list']), 86400, () => topTierAgencies(), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: `${USASPENDING.url}api/v2/references/toptier_agencies/`, fromCache, retrievedAt, stale });
+      return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: `${USASPENDING.url}api/v2/references/toptier_agencies/`, fromCache, retrievedAt, stale });
     }
 
     const agency = sp.get('agency');
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
           setAsideObligations: sb, setAsideShare: safeDiv(sb, obl),
         };
       }, force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
+      return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['Figures cover only awards matching your current NAICS / period / geography filters for this agency, not the agency’s entire budget.'] });
     }
 
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       };
     }, force);
 
-    return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
+    return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
       notes: ['Agencies are awarding (not funding) organisations at the top tier.'] });
   } catch (e) {
     return fail(e);

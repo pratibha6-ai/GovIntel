@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const { data, fromCache, retrievedAt, stale } = await cached(key, 900, () =>
       searchOpportunities({ naics: filters.naics, states: filters.states, days, limit: 50, setAsideOnly: filters.setAsideOnly }), force);
 
-    return envelope(data, {
+    return envelope(data, { cdnSeconds: force ? 0 : 600,
       source: 'SAM.gov Contract Opportunities', sourceUrl: 'https://open.gsa.gov/api/get-opportunities-public-api/',
       fromCache, retrievedAt, stale,
       notes: [

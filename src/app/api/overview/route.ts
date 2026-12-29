@@ -32,7 +32,7 @@ export async function GET(req: Request) {
       notes.push('More recipients exist upstream than were retrieved; vendor counts shown are a floor and marked with “+”.');
     }
 
-    return envelope(data, {
+    return envelope(data, { cdnSeconds: force ? 0 : 600,
       source: filters.level === 'state' ? 'State open-data portals' : USASPENDING.name,
       sourceUrl: USASPENDING.url,
       fromCache,

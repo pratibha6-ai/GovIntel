@@ -14,13 +14,29 @@ export function ctx(req: Request): RequestContext {
   return { filters: parseFilters(sp), force: sp.get('refresh') === '1', sp };
 }
 
-export function envelope<T>(data: T, meta: Partial<SourceMeta> & { source: string; sourceUrl: string }): NextResponse {
+/**
+ * Wrap a payload with provenance metadata and sensible caching.
+ *
+ * `cdnSeconds` drives the shared-cache window. USAspending aggregations take
+ * 20-30s when the API is degraded, and a per-lambda memory cache helps nobody
+ * on a cold instance — so the CDN holds the response for every visitor and
+ * `stale-while-revalidate` keeps serving it while a refresh happens behind the
+ * scenes. Pass 0 (the Refresh button) to force a live round trip.
+ */
+export function envelope<T>(
+  data: T,
+  meta: Partial<SourceMeta> & { source: string; sourceUrl: string; cdnSeconds?: number },
+): NextResponse {
+  const { cdnSeconds = 600, ...rest } = meta;
+  const cacheControl = cdnSeconds > 0
+    ? `public, s-maxage=${cdnSeconds}, stale-while-revalidate=86400`
+    : 'no-store';
   const full: SourceMeta = {
     retrievedAt: Date.now(),
     fromCache: false,
     notes: [],
     errors: [],
-    ...meta,
+    ...rest,
   };
   if (full.stale) {
     full.notes = [
@@ -28,7 +44,7 @@ export function envelope<T>(data: T, meta: Partial<SourceMeta> & { source: strin
       ...(full.notes ?? []),
     ];
   }
-  return NextResponse.json({ data, meta: full }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json({ data, meta: full }, { headers: { 'Cache-Control': cacheControl } });
 }
 
 export function fail(e: unknown): NextResponse {

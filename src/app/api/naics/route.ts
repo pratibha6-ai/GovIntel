@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     if (sp.get('compare') === '1') {
       const key = cacheKey(['naics-compare', filters]);
       const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, () => compareNaics(filters), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
+      return envelope(data, { cdnSeconds: force ? 0 : 600, source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['Each code is queried independently with the same period/geography filters, so codes can overlap on the same award only if the award is recoded — awards are not double counted within a single code.'] });
     }
 
