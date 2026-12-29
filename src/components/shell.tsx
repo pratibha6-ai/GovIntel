@@ -56,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <p className="grad-text text-[15px] font-extrabold leading-tight tracking-tight">GovIntel</p>
             <p className="truncate text-[9px] uppercase tracking-[0.14em] text-muted">Procurement Intelligence</p>
           </div>
-          <button className="ml-auto text-muted lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu">
+          <button type="button" className="ml-auto text-muted lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu">
             <X size={18} />
           </button>
         </div>
@@ -109,13 +109,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/85 px-3 shadow-e1 backdrop-blur-md sm:px-4">
-          <button className="text-muted lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button type="button" className="text-muted lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={19} />
           </button>
 
           <div className="well hidden items-center gap-0.5 rounded-xl border border-line p-1 sm:flex">
             {(['federal', 'state', 'combined'] as const).map((lv) => (
-              <button
+              <button type="button"
                 key={lv}
                 onClick={() => patch({ level: lv })}
                 aria-pressed={filters.level === lv}

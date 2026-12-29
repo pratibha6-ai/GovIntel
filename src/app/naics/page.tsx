@@ -17,7 +17,7 @@ function Tree({ nodes, selected, onToggle, depth = 0 }: { nodes: NaicsNode[]; se
         return (
           <li key={`${n.naics}-${depth}`} className="py-0.5">
             <div className="flex items-start gap-2">
-              <button
+              <button type="button"
                 onClick={() => onToggle(n.naics)}
                 className={cn('mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors', on ? 'border-accent bg-accent text-[rgb(7,12,24)]' : 'border-line hover:border-accent/60')}
                 aria-label={`Toggle ${n.naics}`}
@@ -113,7 +113,7 @@ export default function NaicsPage() {
                   <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{c.blurb}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {c.codes.map((code) => (
-                      <button key={code.code} onClick={() => toggle(code.code)} title={code.description}
+                      <button type="button" key={code.code} onClick={() => toggle(code.code)} title={code.description}
                         className={cn('rounded-md border px-1.5 py-0.5 text-[10px] tabular transition-colors', filters.naics.includes(code.code) ? 'border-[rgb(var(--tint)/.5)] bg-[rgb(var(--tint)/.16)] text-[rgb(var(--tint))] font-semibold' : 'border-line text-muted hover:border-[rgb(var(--tint)/.4)] hover:text-fg')}>
                         {code.code}
                       </button>

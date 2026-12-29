@@ -71,7 +71,8 @@ const buttonVariants = cva(
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  // Default to type="button": an untyped <button> inside a form submits it.
+  return <button type="button" className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }
 
 /* --------------------------------- Badge --------------------------------- */
@@ -173,7 +174,7 @@ export function Chip({ children, onRemove }: { children: React.ReactNode; onRemo
     <span className="inline-flex items-center gap-1 rounded-lg border border-line2 bg-surface2 px-2.5 py-1 text-[11px] text-fg shadow-e1">
       {children}
       {onRemove ? (
-        <button
+        <button type="button"
           onClick={onRemove}
           className="ml-0.5 flex h-4 w-4 items-center justify-center rounded text-muted transition-colors hover:bg-bad/15 hover:text-bad"
           aria-label="Remove filter"

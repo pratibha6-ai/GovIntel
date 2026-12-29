@@ -63,7 +63,7 @@ export function DataTable<T>({
               {columns.map((c) => (
                 <th key={c.key} className={cn('whitespace-nowrap px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted', c.align === 'right' && 'text-right', c.width)}>
                   {c.sortable && onSort ? (
-                    <button onClick={() => onSort(c.key)} className={cn('inline-flex items-center gap-1 transition-colors hover:text-fg', sort === c.key && 'text-accent')}>
+                    <button type="button" onClick={() => onSort(c.key)} className={cn('inline-flex items-center gap-1 transition-colors hover:text-fg', sort === c.key && 'text-accent')}>
                       {c.header}
                       <ArrowUpDown size={10} />
                       {sort === c.key ? <span className="text-[9px]">{order === 'asc' ? '▲' : '▼'}</span> : null}

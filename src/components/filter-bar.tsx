@@ -202,7 +202,7 @@ export function FilterBar({ showExport = false }: { showExport?: boolean }) {
               {CONTRACT_TYPES.map((t) => {
                 const on = filters.awardTypes.includes(t.code);
                 return (
-                  <button
+                  <button type="button"
                     key={t.code}
                     onClick={() => patch({ awardTypes: on ? filters.awardTypes.filter((c) => c !== t.code) : [...filters.awardTypes, t.code] })}
                     className={cn('rounded-md border px-2 py-1 text-[11px] transition-colors', on ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-surface text-muted hover:text-fg')}
@@ -219,7 +219,7 @@ export function FilterBar({ showExport = false }: { showExport?: boolean }) {
 
           <div className="sm:col-span-2">
             <Label>Small business</Label>
-            <button
+            <button type="button"
               onClick={() => patch({ setAsideOnly: !filters.setAsideOnly })}
               className={cn('flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[11px] transition-colors', filters.setAsideOnly ? 'border-good/40 bg-good/10 text-good' : 'border-line bg-surface text-muted hover:text-fg')}
             >
@@ -236,7 +236,7 @@ export function FilterBar({ showExport = false }: { showExport?: boolean }) {
               <Label>Saved selections</Label>
               <div className="flex flex-wrap gap-1.5">
                 {presets.map((p, i) => (
-                  <button key={i} onClick={() => applyPreset(p)} className="rounded-md border border-line bg-surface px-2 py-1 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent">
+                  <button type="button" key={i} onClick={() => applyPreset(p)} className="rounded-md border border-line bg-surface px-2 py-1 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent">
                     {p.name}
                   </button>
                 ))}

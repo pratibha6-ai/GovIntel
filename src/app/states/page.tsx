@@ -87,8 +87,8 @@ export default function StatesPage() {
         <Panel className="mb-4 border-warn/30 bg-warn/5">
           <p className="p-3 text-[11px] text-muted">
             You are viewing <span className="font-semibold text-fg">Federal</span> data. Switch the selector in the header to{' '}
-            <button onClick={() => patch({ level: 'state' })} className="text-accent hover:underline">State</button> or{' '}
-            <button onClick={() => patch({ level: 'combined' })} className="text-accent hover:underline">Combined</button> to query the integrated state portals.
+            <button type="button" onClick={() => patch({ level: 'state' })} className="text-accent hover:underline">State</button> or{' '}
+            <button type="button" onClick={() => patch({ level: 'combined' })} className="text-accent hover:underline">Combined</button> to query the integrated state portals.
           </p>
         </Panel>
       ) : null}
