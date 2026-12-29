@@ -6,9 +6,9 @@
 
 ### Government Procurement Competition Intelligence
 
-**Find out who is winning government contracts in your industry — and how concentrated that market really is.**
+**Who is winning government contracts in your industry — and is that market worth entering?**
 
-Built entirely on **official government APIs**. No sample data, no fabricated records, no invented numbers.
+GovIntel answers that in about ten seconds, from official government APIs, for free.
 
 <br>
 
@@ -23,91 +23,194 @@ Built entirely on **official government APIs**. No sample data, no fabricated re
 ![Recharts](https://img.shields.io/badge/Recharts-22D3EE?style=flat-square)
 ![Postgres](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python_ETL-3776AB?style=flat-square&logo=python&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-34D399?style=flat-square)
 
-**Zero configuration required** — no API key, no database, no signup. Clone it and it works.
+**No API key. No database. No signup.** Clone it, run it, it works.
 
 </div>
 
 ---
 
-## The problem
+## Contents
 
-The United States government publishes **every contract it awards**. Who won it, which agency bought it, how much it was worth, what it was for. It is all public, and it is all free.
-
-It is also close to unusable.
-
-USAspending.gov holds tens of millions of records behind a paginated JSON API with no aggregation helpers worth the name. Each state that publishes procurement data invents its own schema, its own column names, and its own meaning for the word "amount". Answering a question as ordinary as *"who are my competitors and how much are they winning?"* means writing code, reading API documentation, and knowing in advance which numbers are safe to add together.
-
-Most people who need that answer are not going to do that. So they either pay thousands a year for a commercial platform, or they guess.
-
-**GovIntel is the layer in between.** Pick an industry from a dropdown, and it assembles the competitive picture for you — from the same public APIs, in a few seconds, for free.
+| | |
+|---|---|
+| [Why this exists](#why-this-exists) | The data is public but effectively unusable |
+| [Who it helps](#who-it-helps) | Bidders, journalists, students, developers |
+| [Take a tour](#take-a-tour) | Every screen, with what it tells you |
+| [Real output](#real-output) | Actual numbers from a live run |
+| [How it works](#how-it-works) | Architecture and resilience |
+| [Run it yourself](#run-it-yourself) | Two commands, then deploy free |
+| [Data sources](#data-sources-and-coverage) | What is covered, and what honestly is not |
+| [Integrity rules](#data-integrity-rules) | The ten rules, enforced in code |
+| [Optional setup](#optional-setup) | SAM.gov, Postgres, Python ETL |
+| [Limitations](#known-limitations) | Stated plainly |
 
 ---
 
-## What it answers
+## Why this exists
 
-| Question | Where |
-|---|---|
-| Who are the biggest winners in my category, and what share do they hold? | Vendor Competition |
-| Is this market wide open or locked up by a handful of incumbents? | Vendor Competition — HHI + top-5/top-10 concentration |
-| Which agencies actually buy what I sell? | Agency Intelligence |
-| How much of this spend is reserved for small business? | Overview — set-aside split |
-| Is the money growing or shrinking year over year? | Overview — fiscal-year trend |
-| Where in the country is the work? | State Analytics — activity map |
-| What exactly did a competitor win, and when does it end? | Procurement Records |
-| Which NAICS codes should I even be looking at? | NAICS Explorer |
+The United States government publishes **every contract it awards** — who won it, which agency bought it, how much it was worth, what it was for. All public. All free.
+
+It is also close to unusable.
+
+USAspending.gov holds tens of millions of records behind a paginated JSON API with no aggregation helpers worth the name. Every state that publishes procurement data invents its own schema, its own column names, and its own meaning for the word *"amount"*. Answering a question as ordinary as **"who are my competitors and how much are they winning?"** means writing code, reading API docs, and knowing in advance which numbers are safe to add together.
+
+Most people who need that answer will not do that. So they pay thousands a year for a commercial platform, or they guess.
+
+**GovIntel is the layer in between.** Pick an industry from a dropdown; it builds the competitive picture from the same public APIs.
 
 ---
 
 ## Who it helps
 
-**Small businesses and startups selling to government.** The hardest part of bidding is knowing whether you stand a chance. If one incumbent holds 60% of a category, that is worth knowing before you spend three weeks on a proposal. If the category is fragmented across forty vendors with no one above 5%, that is worth knowing too — it means there is room.
+<table>
+<tr>
+<td width="25%" valign="top">
 
-**Researchers, journalists and civic watchdogs.** Concentration metrics, set-aside shares, and agency-level spending are the raw material of accountability reporting. Every figure here links back to its official record, so a claim can be checked.
+### 🏢 Small businesses
+**bidding on contracts**
 
-**Students and analysts learning the domain.** Procurement data is full of traps — award ceilings that look like spending, state totals that measure different things, "market share" quoted without saying share *of what*. GovIntel labels each of those rather than hiding them, so it doubles as a worked example of handling messy public data honestly.
+The hardest part of bidding is knowing whether you stand a chance. If one incumbent holds 60% of a category, that is worth knowing *before* three weeks of proposal writing. If it is split across forty vendors with nobody above 5%, that is worth knowing too — it means there is room.
 
-**Developers.** It is a complete, deployable reference for consuming awkward government APIs: retries with backoff, stale-while-revalidate caching, graceful partial failure, and a typed connector interface that makes adding a new state portal a single file.
+</td>
+<td width="25%" valign="top">
 
-> **What it is not:** a bid-writing tool, a CRM, or a source of legal truth. It is a fast way to understand a market before you commit time to it. Verify anything consequential against the primary source — every figure links to it.
+### 📰 Journalists
+**and civic watchdogs**
+
+Concentration metrics, set-aside shares and agency spending are the raw material of accountability reporting. Every figure links back to its official record, so a claim can be checked by the person reading it.
+
+</td>
+<td width="25%" valign="top">
+
+### 🎓 Students
+**and analysts**
+
+Procurement data is full of traps: award ceilings that look like spending, state totals measuring different things, "market share" quoted without saying share *of what*. GovIntel labels each trap instead of hiding it.
+
+</td>
+<td width="25%" valign="top">
+
+### 💻 Developers
+
+A complete, deployable reference for consuming awkward government APIs — retries with backoff, stale-while-revalidate caching, graceful partial failure, and a typed connector interface where adding a state portal is one file.
+
+</td>
+</tr>
+</table>
+
+> **What it is not:** a bid-writing tool, a CRM, or a source of legal truth. It is a fast way to understand a market before committing time to it. Verify anything consequential against the primary source — every figure links to it.
 
 ---
 
-## The landing page
+## Take a tour
+
+### It opens with a landing page, not a loading spinner
+
+<img src="docs/screens/landing-dark.png" alt="GovIntel landing page with Get Started button" width="100%">
+
+The landing page fetches **no data**, so it paints in about **0.3 seconds** even when the government APIs are having a slow day. **Get Started** takes you into the dashboard.
+
+<br>
+
+### The dashboard answers the obvious questions first
+
+<img src="docs/screens/overview-dark.png" alt="GovIntel overview dashboard, dark mode" width="100%">
+
+Eight KPIs across the top — awards, obligations, vendors, agencies, set-aside value, average award, top-vendor share. Below them, spending by fiscal year, the vendor mix, and the agency breakdown. One filter bar drives every page: business category, NAICS codes, fiscal years, and federal / state / combined.
+
+Note the **Open Opportunities** tile reading *"SAM.gov key not configured"* rather than showing a zero. A missing integration says so; it never fakes a number.
+
+<br>
+
+### Both themes are designed, not inverted
+
+<img src="docs/screens/overview-light.png" alt="GovIntel overview dashboard, light mode" width="100%">
+
+Light mode uses blue-tinted shadows, because neutral grey reads as dirt on white. The theme follows your operating system on first visit; once you choose, your choice wins.
+
+<br>
+
+### Vendor competition — the core question
+
+<img src="docs/screens/vendors-dark.png" alt="Vendor competition explorer with HHI and treemap" width="100%">
+
+Concentration is reported as **HHI with a plain-English label**, not a bare number — here *400, "Unconcentrated"*. The treemap shows relative vendor size at a glance; the table ranks all 300 analysed recipients with obligations and share, and lets you compare any two head to head.
+
+The footnote matters: *"Computed over the top 300 recipients… more recipients exist upstream, so HHI is a lower bound and shares are indicative."* That is the honest version of a number most dashboards state as fact.
+
+<br>
+
+### Agency intelligence — who actually buys
+
+<img src="docs/screens/agencies-dark.png" alt="Agency intelligence page" width="100%">
+
+Which agencies purchase your category, how much they spend, and which vendors they favour. Useful for deciding where to aim a capability statement.
+
+<br>
+
+### Federal analytics — the shape of the spend
+
+<img src="docs/screens/federal-light.png" alt="Federal analytics page" width="100%">
+
+Fiscal-year trend, contract types, set-aside breakdown, and place of performance.
+
+<br>
+
+### NAICS explorer — find the right codes
+
+<img src="docs/screens/naics-light.png" alt="NAICS explorer page" width="100%">
+
+Twenty business categories pre-mapped to NAICS codes, live search against the official registry, and your own custom codes. Mappings are **suggestions, never exclusive** — you can always add a code the category did not think of.
+
+<br>
+
+### State analytics — seven live portals and an honest map
+
+<img src="docs/screens/states-light.png" alt="State analytics page with activity map" width="100%">
+
+**51 jurisdictions tracked · 7 with structured data integrated · 44 portal-link only.** The app shows that split rather than implying national coverage. The basemap is OpenStreetMap — free, no API key.
+
+<br>
+
+### Procurement records — the evidence underneath
+
+<img src="docs/screens/records-dark.png" alt="Procurement records table" width="100%">
+
+Every underlying award: searchable, sortable, paginated, exportable to CSV, each row linking to its **official government record**. Fields with no published value read `not published` rather than being left blank or guessed.
+
+<br>
+
+### Data sources — coverage, stated plainly
+
+<img src="docs/screens/sources-dark.png" alt="Data sources page listing all 51 jurisdictions" width="100%">
+
+All 51 jurisdictions with portal URL, dataset, update cadence and integration status. Seven are integrated. **The other 44 say so.**
+
+<br>
+
+### Settings — the rules, written down
+
+<img src="docs/screens/settings-dark.png" alt="Settings page listing the ten integrity rules" width="100%">
+
+Theme, cache controls, and the ten integrity rules the app follows — visible to the user, not buried in a readme.
+
+<br>
 
 <div align="center">
 
-<img src="docs/screens/landing-dark.png" alt="GovIntel landing page" width="100%">
+### Responsive to 390px
+
+<img src="docs/screens/mobile-dark.png" alt="GovIntel on a phone" width="300">
 
 </div>
-
-> The landing page fetches **no data**, so it paints in about **0.3 seconds** even when the upstream government APIs are slow. **Get Started** takes you into the dashboard.
-
----
-
-## The dashboard
-
-<div align="center">
-
-### Dark mode
-
-<img src="docs/screens/overview-dark.png" alt="GovIntel overview dashboard in dark mode" width="100%">
-
-### Light mode
-
-<img src="docs/screens/overview-light.png" alt="GovIntel overview dashboard in light mode" width="100%">
-
-</div>
-
-> Both themes are **designed separately**, not one inverted into the other. The theme follows your operating system on first visit; once you choose, your choice wins.
 
 ---
 
 ## Real output
 
-Everything below is **actual output from a live run**, not a mock-up. Filter: *IT Staffing & Staff Augmentation* (NAICS 561320, 561311, 561330), FY2024–FY2026, federal.
+Everything below is **actual output from a live run** — not a mock-up. Filter: *IT Staffing & Staff Augmentation* (NAICS 561320, 561311, 561330), FY2024–FY2026, federal.
 
 ### Headline figures
 
@@ -130,7 +233,7 @@ Top 10 vendor share   38.5%
 Computed over the top 300 vendors in the filtered slice
 ```
 
-A Herfindahl–Hirschman Index of 400 sits well below the 1,500 threshold the DOJ treats as the start of moderate concentration — so despite one vendor holding 17%, this market is genuinely competitive. **That is the kind of conclusion the tool exists to support.**
+An HHI of 400 sits well below the 1,500 threshold the DOJ treats as the start of moderate concentration. So despite one vendor holding 17%, **this market is genuinely competitive** — which is exactly the kind of conclusion the tool exists to support, and exactly the kind you cannot reach by eyeballing a list of contracts.
 
 ### Top vendors
 
@@ -160,9 +263,9 @@ FY2025   $  907.4M   ███████████████████�
 FY2026   $  925.9M   █████████████████████████████▌
 ```
 
-### CSV export — real file, real header
+### CSV export — a real file, with its caveats inside it
 
-Every export carries its filters and its caveats in the file itself, so a spreadsheet that outlives this tool still explains what it contains:
+Exports carry their filters *and* their warnings in the file, so a spreadsheet that outlives this tool still explains what it contains:
 
 ```csv
 # GovIntel export — generated 2026-12-29T16:38:04.351Z
@@ -178,7 +281,7 @@ Department of Homeland Security,U.S. Customs and Border Protection,561320,
 TEMPORARY HELP SERVICES,Q403,412314286.02,...
 ```
 
-*504 rows · 190,840 bytes · generated in ~24 s directly from the live API.*
+*504 rows · 190,840 bytes · pulled live from the API in ~24 s.*
 
 ### Live state portal output
 
@@ -186,117 +289,19 @@ Seven state portals are queried automatically. Real totals retrieved during vali
 
 | State | Dataset | Retrieved |
 |-------|---------|-----------|
-| 🟢 NJ | YourMoney Agency Purchasing | **$9.99B** across 21,686 records (FY2024–26) |
-| 🟢 OR | OregonBuys Purchases & Contracts | **$3.39B** across 91,322 records |
-| 🟢 VT | Purchase Orders with Vendor Info | **$1.80B** across 111,271 records (FY2026) |
-| 🟢 NY | Procurement Report for State Authorities | **$15.22B** (FY2024) |
-| 🟢 TX | DIR Cooperative Contract Sales | **$3.38B** (FY2025) |
-| 🟢 WA | Statewide Master Contract Sales | **$3.24B** (2025) |
-| 🟢 DE | Statewide Central Contract Spend | **$940.2M** |
+| 🟢 **NY** | Procurement Report for State Authorities | **$15.22B** (FY2024) |
+| 🟢 **NJ** | YourMoney Agency Purchasing | **$9.99B** · 21,686 records (FY2024–26) |
+| 🟢 **OR** | OregonBuys Purchases & Contracts | **$3.39B** · 91,322 records |
+| 🟢 **TX** | DIR Cooperative Contract Sales | **$3.38B** (FY2025) |
+| 🟢 **WA** | Statewide Master Contract Sales | **$3.24B** (2025) |
+| 🟢 **VT** | Purchase Orders with Vendor Info | **$1.80B** · 111,271 records (FY2026) |
+| 🟢 **DE** | Statewide Central Contract Spend | **$940.2M** |
 
-> ⚠️ **These seven numbers must not be added together.** Each state measures something different — NJ reports pre-aggregated fiscal-YTD purchasing, OR reports purchase-order value (an order placed, not cash paid), VT reports merchandise value per line. GovIntel prints that basis beside every figure and refuses to sum them.
-
----
-
-## Inside
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### Vendor Competition Explorer
-
-Rank every recipient, compare two vendors head to head, and read concentration as **HHI with a plain-English label** rather than a bare number.
-
-<img src="docs/screens/vendors-dark.png" alt="Vendor competition explorer" width="100%">
-
-</td>
-<td width="50%" valign="top">
-
-### Agency Intelligence
-
-Which agencies buy your category, how much they spend, and which vendors they favour.
-
-<img src="docs/screens/agencies-dark.png" alt="Agency intelligence" width="100%">
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### NAICS Explorer
-
-20 business categories mapped to NAICS codes, live search against the official registry, and your own custom codes. Mappings are **suggestions, never exclusive**.
-
-<img src="docs/screens/naics-light.png" alt="NAICS explorer" width="100%">
-
-</td>
-<td width="50%" valign="top">
-
-### Federal Analytics
-
-Fiscal-year trend, contract types, set-aside breakdown and place of performance.
-
-<img src="docs/screens/federal-light.png" alt="Federal analytics" width="100%">
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### Procurement Records
-
-The underlying awards — searchable, sortable, paginated, exportable, each row linking to its **official government record**.
-
-<img src="docs/screens/records-dark.png" alt="Procurement records table" width="100%">
-
-</td>
-<td width="50%" valign="top">
-
-### State Analytics
-
-Federal spend by state plus **seven** live state-portal integrations (TX, NY, WA, DE, NJ, OR, VT) — each figure shown **beside what its money column actually measures**.
-
-<img src="docs/screens/states-light.png" alt="State analytics" width="100%">
-
-</td>
-</tr>
-</table>
-
-<div align="center">
-
-### Data Sources — honest coverage, not a blank map
-
-All 51 jurisdictions listed with portal URL, dataset, update cadence and integration status. **Seven are integrated. The other 44 say so plainly.**
-
-<img src="docs/screens/sources-dark.png" alt="Data sources coverage" width="100%">
-
-### Settings — the rules, written down
-
-<img src="docs/screens/settings-dark.png" alt="Settings and integrity rules" width="100%">
-
-</div>
+> ⚠️ **Do not add these seven numbers together.** Each state measures something different: NJ reports pre-aggregated fiscal-YTD purchasing, OR reports purchase-order value (an order placed, not cash paid), VT reports merchandise value per line. GovIntel prints that basis beside every figure and refuses to sum them.
 
 ---
 
-## Every page
-
-| Page | What it answers |
-|------|-----------------|
-| **Landing** | What the tool does, at a glance — a static page that paints instantly, with a **Get Started** button into the dashboard |
-| **Overview** | 8 KPIs, spending trend, top vendors, agency mix, state map, market-share donut, small-business split |
-| **Vendor Competition** | Who wins the work, how concentrated the field is, how two vendors compare |
-| **Agency Intelligence** | Which agencies buy your category, and their vendor mix |
-| **State Analytics** | Federal spend by state + seven live state portals |
-| **Federal Analytics** | Fiscal-year trend, contract types, set-asides, place of performance |
-| **NAICS Explorer** | Browse categories, search any code, compare categories head to head |
-| **Procurement Records** | The underlying awards, with a link to each official record |
-| **Data Sources** | Portal URL, dataset availability, update frequency, integration status for all 51 jurisdictions |
-| **Settings** | Theme, cache controls, and the integrity rules the app follows |
-
----
-
-## Architecture
+## How it works
 
 <div align="center">
 <img src="docs/pipeline.png" alt="GovIntel data pipeline" width="100%">
@@ -336,13 +341,13 @@ All 51 jurisdictions listed with portal URL, dataset, update cadence and integra
                                └───────────────────┘
 ```
 
-> **The database is optional by design.** With no `DATABASE_URL`, the app queries the government APIs live behind an in-memory cache — so it deploys to Vercel with zero credentials. Set `DATABASE_URL` and the same code paths transparently switch to Postgres for caching, saved filters and the ETL warehouse.
+**The database is optional by design.** With no `DATABASE_URL`, the app queries the government APIs live behind an in-memory cache — so it deploys with zero credentials. Set `DATABASE_URL` and the same code paths transparently switch to Postgres for caching, saved filters and the ETL warehouse.
 
-**Resilience.** Upstream calls get a 45-second budget with a generous first attempt and exponential backoff. API responses are cached at the CDN edge with `stale-while-revalidate`, so a slow upstream degrades into a slightly stale page rather than a spinner. If one panel's source fails, that panel reports the failure and the rest of the page still renders.
+**Built for a slow upstream.** USAspending can take 20–30 seconds when degraded. Calls get a 45-second budget with a generous first attempt and exponential backoff; responses are cached at the CDN edge with `stale-while-revalidate`, so a slow upstream becomes a slightly stale page rather than a spinner. If one panel's source fails, that panel reports it and the rest of the page still renders.
 
 ---
 
-## Quick start
+## Run it yourself
 
 ```bash
 git clone <your-repo-url>
@@ -351,7 +356,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000**. That's it — USAspending.gov is a public API with no key.
+Open **http://localhost:3000**. That is the whole setup — USAspending.gov needs no key.
 
 ```bash
 npm run build && npm start     # production build
@@ -360,9 +365,17 @@ npx tsc --noEmit               # type check
 
 Requires Node.js 18.18+ (20 LTS recommended).
 
+### Deploy free, forever
+
+Import the repo at **https://vercel.com/new** — the Next.js preset is detected automatically and **no environment variables are required**. Every push to `main` redeploys.
+
+**What it costs to run: nothing, and nothing expires.** USAspending and the state Socrata portals are public and keyless. Vercel's Hobby plan hosts it free, and its GitHub integration is an account-level app connection rather than a token, so there is no credential to rotate. SAM.gov is the single optional key, and the app degrades cleanly without it.
+
+> If your Vercel team enables Deployment Protection, visitors are asked to log in. To make the site public: **Project → Settings → Deployment Protection → Vercel Authentication → Disabled**.
+
 ---
 
-## Data sources & coverage
+## Data sources and coverage
 
 ### Federal — complete
 
@@ -373,11 +386,11 @@ Requires Node.js 18.18+ (20 LTS recommended).
 
 Federal search covers **FY2008 → present** (the API rejects dates before 2007-10-01).
 
-### State — seven integrated, and the rest labelled
+### State — seven integrated, forty-four honestly labelled
 
 All 51 state Socrata domains were probed against six procurement search terms. **Seven publish machine-readable procurement data usable without scraping:**
 
-| State | Dataset | What its money column means |
+| State | Dataset | What its money column actually means |
 |-------|---------|------------------------------|
 | 🟢 **TX** | `data.texas.gov` · `w64c-ndf7` | Purchases via DIR cooperative contracts — actual spend |
 | 🟢 **NY** | `data.ny.gov` · `ehig-g5x3` | Amount expended in the fiscal year by public authorities |
@@ -389,8 +402,6 @@ All 51 state Socrata domains were probed against six procurement search terms. *
 
 The other 44 appear in the source directory with their portal URL, marked **not integrated**. That is not laziness — they publish nothing machine-readable to integrate *against*. Several (AZ, TN, NH, LA) block automated clients outright; others offer only bid stubs with no vendor column, or ARRA-era archives a decade out of date. GovIntel links to them and stops there.
 
-> ⚠️ **State totals are not comparable to each other.** Each state measures something different, so every state figure is rendered beside its basis, and state and federal series are never summed.
->
 > State datasets also carry **no NAICS codes**, so category filtering on a state portal is a keyword match against a description field. The UI labels it as such rather than implying code-level precision.
 
 ---
@@ -405,18 +416,25 @@ These are enforced in code, not just promised in a readme.
 | 2 | **Never fabricate** — missing data renders as "not reported", never filled in |
 | 3 | **Federal ≠ state** — separate series, never summed into one total |
 | 4 | **Provenance everywhere** — each panel shows its source and retrieval time |
-| 5 | **Ceiling ≠ spending** — `Award Amount` is an award-lifetime total and is never summed to measure spend in a window |
+| 5 | **Ceiling ≠ spending** — `Award Amount` is an award-lifetime total, never summed to measure spend in a window |
 | 6 | **No double counting** — transaction-level and award-level aggregations are never mixed |
-| 7 | **Vendor identity normalised** — suffix/punctuation variants collapse before ranking, and the UI says so |
+| 7 | **Vendor identity normalised** — suffix and punctuation variants collapse before ranking, and the UI says so |
 | 8 | **Primes vs subcontractors** — only prime awards are analysed by default |
 | 9 | **No inferred recompetes** — an expiring contract is not an upcoming opportunity |
 | 10 | **Market share is relative** — every share and HHI is labelled *"relative to the selected dataset and filters"* |
 
-Rule 5 is the one that matters most in practice. `Award Amount` on a USAspending record is the **lifetime obligated total** for that award, not what was spent in your selected window. Summing it across a date range — which is the obvious thing to do, and what a naive dashboard does — overstates spending badly. GovIntel sums period obligations for spend figures and uses `Award Amount` only to describe individual awards.
+**Rule 5 is the one that matters most in practice.** `Award Amount` on a USAspending record is the *lifetime obligated total* for that award — not what was spent in your selected window. Summing it across a date range is the obvious thing to do, and it is what a naive dashboard does, and it overstates spending badly. GovIntel sums period obligations for spend figures and uses `Award Amount` only to describe individual awards.
 
 ---
 
-## SAM.gov setup *(optional)*
+## Optional setup
+
+Everything below is optional. The app is fully functional without any of it.
+
+<details>
+<summary><b>SAM.gov — live open solicitations</b></summary>
+
+<br>
 
 Without a key, opportunity features show a clear **"SAM.gov not configured"** panel — never placeholder rows.
 
@@ -430,11 +448,12 @@ Without a key, opportunity features show a clear **"SAM.gov not configured"** pa
 
 Free tier allows 1,000 requests/hour. The key is read server-side only and never reaches the browser.
 
----
+</details>
 
-## Database setup *(optional)*
+<details>
+<summary><b>Postgres — persistent cache, saved filters, ETL warehouse</b></summary>
 
-Only needed for persistent caching, server-side saved filters, or the ETL warehouse.
+<br>
 
 ```bash
 # 1. Create a free Postgres at supabase.com or neon.tech
@@ -445,13 +464,16 @@ psql "$DATABASE_URL" -f db/migrations/002_seed_sources.sql
 
 **Tables:** `naics_categories`, `naics_codes`, `vendors`, `agencies`, `awards`, `procurement_sources`, `users_saved_filters`, plus `api_cache` and `etl_runs`. Indexed on NAICS, vendor, agency, state, dates and fiscal year, with trigram indexes for fuzzy name search.
 
-Duplicate protection is a unique index on `(source, award_id, coalesce(source_record_id,''))`. State rows — which are transaction-level and often share a contract number — get a deterministic row hash as `source_record_id`, so individual purchases survive while re-runs stay idempotent.
+Duplicate protection is a unique index on `(source, award_id, coalesce(source_record_id,''))`. State rows — transaction-level, and often sharing a contract number — get a deterministic row hash as `source_record_id`, so individual purchases survive while re-runs stay idempotent.
 
-> TLS is negotiated from the connection string: hosted providers get it, localhost and unix sockets don't. Forcing it everywhere silently breaks local development.
+> TLS is negotiated from the connection string: hosted providers get it, localhost and unix sockets do not. Forcing it everywhere silently breaks local development.
 
----
+</details>
 
-## Python ETL
+<details>
+<summary><b>Python ETL — scheduled bulk loads</b></summary>
+
+<br>
 
 ```bash
 pip install -r etl/requirements.txt
@@ -483,36 +505,14 @@ DATABASE_URL="postgres://…" python etl/etl_state_socrata.py --states TX,NY,WA,
 | `--max-pages` | `10` | Page cap; sets `incomplete` when reached |
 | `--dry-run` | off | CSV only, no database |
 
----
+`.github/workflows/refresh-data.yml` runs this daily at **06:15 UTC**, plus on demand. Add `DATABASE_URL` under **Settings → Secrets and variables → Actions**. GitHub Actions is used rather than Vercel Cron because cron and long functions are constrained on Vercel's Hobby plan, while Actions is free for public repos. A failing state portal cannot fail the federal job.
 
-## Scheduled refresh
+</details>
 
-`.github/workflows/refresh-data.yml` runs daily at **06:15 UTC**, plus on demand. Add `DATABASE_URL` under **Settings → Secrets and variables → Actions**.
+<details>
+<summary><b>Environment variables — all optional</b></summary>
 
-GitHub Actions is used deliberately instead of Vercel Cron — cron and long functions are constrained on Vercel's Hobby plan, while Actions is free for public repos. A failing state portal cannot fail the federal job.
-
----
-
-## Deploy to Vercel
-
-Import the repo at **https://vercel.com/new** — the Next.js preset is detected automatically and **no environment variables are required**. Every push to `main` redeploys.
-
-Or from the CLI:
-
-```bash
-npm i -g vercel
-vercel --prod
-```
-
-> If your Vercel team enables SSO/Deployment Protection, deployment URLs ask visitors to log in. To make the site public: **Project → Settings → Deployment Protection → Vercel Authentication → Disabled**.
-
-### What it costs to run
-
-**Nothing, and nothing expires.** USAspending and the state Socrata portals are public and keyless. Vercel's Hobby plan hosts it free, and its GitHub integration is an account-level app connection rather than a token, so there is no credential to rotate or renew. SAM.gov is the single optional key, and the app degrades cleanly without it.
-
----
-
-## Environment variables
+<br>
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
@@ -526,9 +526,12 @@ vercel --prod
 
 All secrets are read server-side only. Nothing sensitive reaches the browser.
 
----
+</details>
 
-## Project layout
+<details>
+<summary><b>Project layout &amp; adding a state portal</b></summary>
+
+<br>
 
 ```
 govintel/
@@ -544,8 +547,6 @@ govintel/
 ├── docs/                 # hero art + screenshots
 └── scripts/              # push-to-github.sh
 ```
-
-### Adding a state portal
 
 The connector interface is deliberately small. Implement five methods against a Socrata dataset and register it:
 
@@ -565,31 +566,32 @@ export interface StateConnector {
 
 `amountBasis` is required, not optional. A connector cannot be registered without stating what its numbers mean.
 
----
+</details>
 
-## Design system
+<details>
+<summary><b>Design system</b></summary>
 
-<div align="center">
-<img src="docs/screens/mobile-dark.png" alt="GovIntel on mobile" width="300">
-</div>
+<br>
 
 - **Two designed themes** — deep indigo console vs. cool paper; light mode uses blue-tinted shadows, because neutral grey reads as dirt on white
 - **Layered depth** — a tight contact shadow plus a soft ambient one, with a lit top edge
 - **Performance-aware** — only `transform` and `box-shadow` animate, so hover stays on the GPU compositor; no looping animations; `prefers-reduced-motion` disables the lift entirely
 - **Colour with meaning** — each KPI owns a hue via a single `--tint` token driving its aura, icon and value together
 - **Accessible** — 32px+ controls, visible focus rings, labelled theme toggle, responsive to 390px
-- **Keyless basemap** — the map uses OpenStreetMap tiles with a CSS-filtered dark variant, because every "free" dark tile provider now wants an API key
+- **Keyless basemap** — OpenStreetMap tiles with a CSS-filtered dark variant, because every "free" dark tile provider now wants an API key
+
+</details>
 
 ---
 
 ## Known limitations
 
 - **State coverage is 7 of 51** — a reflection of what states publish, not a shortcut. The gap is visible on the Data Sources page.
-- **State category filtering is keyword-based** — state datasets carry no NAICS codes, so it matches a description field and says so
+- **State category filtering is keyword-based** — state datasets carry no NAICS codes, so it matches a description field, and says so
 - **Federal search starts at FY2008** — earlier data needs USAspending's bulk download
 - **Prime awards only** — subawards are a separate endpoint and are not mixed in
 - **Market share is dataset-relative** — computed over the filtered slice, not the whole addressable market
-- **Vendor normalisation is heuristic** — it collapses spelling variants but won't know two subsidiaries share a parent
+- **Vendor normalisation is heuristic** — it collapses spelling variants but will not know two subsidiaries share a parent
 - **Free-tier ceilings** — USAspending is unauthenticated but rate-limited; SAM.gov allows 1,000 req/hour; Socrata throttles by IP without a token; serverless cold starts add a few seconds to the first load
 - **Opportunities are not awards** — solicitations are shown separately and never folded into spending analytics
 
