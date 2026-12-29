@@ -3,6 +3,8 @@ import { dbConfigured, dbQuery } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 /**
  * Server-side saved filters require Postgres. Without DATABASE_URL the client

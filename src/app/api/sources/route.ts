@@ -6,6 +6,8 @@ import { samConfigured, SAM_SETUP_HINT } from '@/lib/sam';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET() {
   try {

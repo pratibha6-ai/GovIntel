@@ -7,6 +7,8 @@ import type { AwardRow } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 const SORTABLE: Record<string, string> = {
   amount: 'Award Amount', recipient: 'Recipient Name', agency: 'Awarding Agency',
@@ -23,7 +25,7 @@ export async function GET(req: Request) {
     const sort = SORTABLE[sortKey] ?? 'Award Amount';
 
     const key = cacheKey(['records', filters, page, limit, sort, order]);
-    const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => {
+    const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => {
       if (filters.level === 'state') {
         const conns = liveConnectors(filters.states.length ? filters.states : undefined);
         const keyword = stateKeywordFor(filters);
@@ -39,7 +41,7 @@ export async function GET(req: Request) {
 
     return envelope(data, {
       source: filters.level === 'state' ? 'State open-data portals' : USASPENDING.name,
-      sourceUrl: USASPENDING.url, fromCache, retrievedAt,
+      sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
       notes: [
         'Award Amount is the award’s obligated total over its life, as reported by the source system. Do NOT sum this column to measure spending inside the selected period.',
         'Blank cells mean the source did not publish that field — nothing is inferred or filled in.',

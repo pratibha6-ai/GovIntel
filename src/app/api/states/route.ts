@@ -7,13 +7,15 @@ import { toStateCode } from '@/lib/geo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   try {
     const { filters, force } = ctx(req);
     const key = cacheKey(['states', filters]);
 
-    const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => {
+    const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => {
       const errors: { widget: string; message: string }[] = [];
       const includeFederal = filters.level !== 'state';
       const includeState = filters.level !== 'federal';
@@ -52,7 +54,7 @@ export async function GET(req: Request) {
     }, force);
 
     return envelope(data, {
-      source: 'USAspending.gov + state open-data portals', sourceUrl: USASPENDING.url, fromCache, retrievedAt, errors: data.errors,
+      source: 'USAspending.gov + state open-data portals', sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale, errors: data.errors,
       notes: [
         'Federal map values are place-of-performance obligations from USAspending.',
         `State-portal values come from ${data.coverage.live} integrated states only; the remaining ${data.coverage.manual} link to their official portal and contribute no data.`,

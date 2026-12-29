@@ -19,6 +19,8 @@ export interface Filters {
 }
 
 export interface SourceMeta {
+  /** True when the live source failed and a cached copy is being served. */
+  stale?: boolean;
   source: string;
   sourceUrl: string;
   retrievedAt: number;

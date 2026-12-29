@@ -6,21 +6,23 @@ import { safeDiv } from '@/lib/analytics';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   try {
     const { filters, force, sp } = ctx(req);
 
     if (sp.get('list') === '1') {
-      const { data, fromCache, retrievedAt } = await cached(cacheKey(['agency-list']), 86400, () => topTierAgencies(), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: `${USASPENDING.url}api/v2/references/toptier_agencies/`, fromCache, retrievedAt });
+      const { data, fromCache, retrievedAt, stale } = await cached(cacheKey(['agency-list']), 86400, () => topTierAgencies(), force);
+      return envelope(data, { source: USASPENDING.name, sourceUrl: `${USASPENDING.url}api/v2/references/toptier_agencies/`, fromCache, retrievedAt, stale });
     }
 
     const agency = sp.get('agency');
     if (agency) {
       const scoped = { ...filters, agencies: [agency] };
       const key = cacheKey(['agency-detail', scoped, agency]);
-      const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => {
+      const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => {
         const [obl, cnt, vendors, naics, states, trend, sb, subs] = await Promise.all([
           totalObligations(scoped).catch(() => 0),
           awardCount(scoped).catch(() => 0),
@@ -37,12 +39,12 @@ export async function GET(req: Request) {
           setAsideObligations: sb, setAsideShare: safeDiv(sb, obl),
         };
       }, force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt,
+      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['Figures cover only awards matching your current NAICS / period / geography filters for this agency, not the agency’s entire budget.'] });
     }
 
     const key = cacheKey(['agency-ranking', filters]);
-    const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => {
+    const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => {
       const [page, total] = await Promise.all([
         categoryTop('awarding_agency', filters, { limit: 100 }),
         totalObligations(filters).catch(() => 0),
@@ -53,7 +55,7 @@ export async function GET(req: Request) {
       };
     }, force);
 
-    return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt,
+    return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
       notes: ['Agencies are awarding (not funding) organisations at the top tier.'] });
   } catch (e) {
     return fail(e);

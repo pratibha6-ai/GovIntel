@@ -5,12 +5,14 @@ import { USASPENDING } from '@/lib/usaspending';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   try {
     const { filters, force } = ctx(req);
     const key = cacheKey(['overview', filters]);
-    const { data, fromCache, retrievedAt } = await cached(key, undefined, () => buildOverview(filters), force);
+    const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, () => buildOverview(filters), force);
 
     const notes = [
       'Totals are TRANSACTION OBLIGATIONS recorded inside the selected period — not contract ceiling values and not the sum of award lifetime totals.',
@@ -28,6 +30,7 @@ export async function GET(req: Request) {
       sourceUrl: USASPENDING.url,
       fromCache,
       retrievedAt,
+      stale,
       notes,
       errors: data.errors,
     });

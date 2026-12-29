@@ -7,6 +7,8 @@ import type { AwardRow } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 const HEADERS = ['Award ID','Contract Title','Vendor','Vendor UEI','Agency','Sub Agency','NAICS','NAICS Description','PSC','Award Amount (award life)','Total Outlays','Contract Type','Set Aside','Start Date','End Date','State','Source','Official Link'];
 

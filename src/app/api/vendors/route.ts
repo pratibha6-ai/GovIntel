@@ -8,6 +8,8 @@ import type { NamedAmount } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   try {
@@ -17,21 +19,21 @@ export async function GET(req: Request) {
 
     if (profile) {
       const key = cacheKey(['vendor-profile', filters, profile]);
-      const { data, fromCache, retrievedAt } = await cached(key, undefined, () => vendorProfile(filters, profile), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt,
+      const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, () => vendorProfile(filters, profile), force);
+      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['Vendor matching uses USAspending recipient_search_text, which matches on recipient name and may group differently-registered affiliates.'] });
     }
 
     if (compare) {
       const names = compare.split('|').map((s) => s.trim()).filter(Boolean).slice(0, 5);
       const key = cacheKey(['vendor-compare', filters, names]);
-      const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => Promise.all(names.map((n) => vendorProfile(filters, n))), force);
-      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt,
+      const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => Promise.all(names.map((n) => vendorProfile(filters, n))), force);
+      return envelope(data, { source: USASPENDING.name, sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale,
         notes: ['All compared vendors use the identical filter slice, so figures are directly comparable with each other.'] });
     }
 
     const key = cacheKey(['vendor-ranking', filters]);
-    const { data, fromCache, retrievedAt } = await cached(key, undefined, async () => {
+    const { data, fromCache, retrievedAt, stale } = await cached(key, undefined, async () => {
       const errors: { widget: string; message: string }[] = [];
       const includeFederal = filters.level !== 'state';
       const includeState = filters.level !== 'federal';
@@ -74,7 +76,7 @@ export async function GET(req: Request) {
 
     return envelope(data, {
       source: filters.level === 'state' ? 'State open-data portals' : USASPENDING.name,
-      sourceUrl: USASPENDING.url, fromCache, retrievedAt, errors: data.errors,
+      sourceUrl: USASPENDING.url, fromCache, retrievedAt, stale, errors: data.errors,
       notes: [
         'Market share is the vendor’s obligations divided by total obligations for the SELECTED SLICE only (chosen NAICS codes, years, agencies, geography) — not the whole government market.',
         'Recipients are grouped by the name reported in federal source systems; parent/subsidiary rollups are not applied.',

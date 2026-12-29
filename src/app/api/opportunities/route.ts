@@ -4,6 +4,8 @@ import { searchOpportunities, samConfigured, SAM_SETUP_HINT } from '@/lib/sam';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// USAspending aggregations are spiky; give the function room to retry.
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   try {
@@ -19,12 +21,12 @@ export async function GET(req: Request) {
     }
 
     const key = cacheKey(['opportunities', filters.naics, filters.states, days, filters.setAsideOnly]);
-    const { data, fromCache, retrievedAt } = await cached(key, 900, () =>
+    const { data, fromCache, retrievedAt, stale } = await cached(key, 900, () =>
       searchOpportunities({ naics: filters.naics, states: filters.states, days, limit: 50, setAsideOnly: filters.setAsideOnly }), force);
 
     return envelope(data, {
       source: 'SAM.gov Contract Opportunities', sourceUrl: 'https://open.gsa.gov/api/get-opportunities-public-api/',
-      fromCache, retrievedAt,
+      fromCache, retrievedAt, stale,
       notes: [
         'Solicitations are future buying intent and are deliberately NOT combined with award analytics.',
         'The public API accepts one NAICS per request; up to five selected codes are queried and merged.',

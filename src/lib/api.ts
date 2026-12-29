@@ -22,6 +22,12 @@ export function envelope<T>(data: T, meta: Partial<SourceMeta> & { source: strin
     errors: [],
     ...meta,
   };
+  if (full.stale) {
+    full.notes = [
+      'The live source did not respond in time, so the last successfully retrieved copy is shown. Use Refresh to retry.',
+      ...(full.notes ?? []),
+    ];
+  }
   return NextResponse.json({ data, meta: full }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
