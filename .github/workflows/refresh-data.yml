@@ -1,0 +1,69 @@
+# Scheduled data refresh.
+#
+# GitHub Actions is used instead of Vercel Cron: the Vercel Hobby plan limits
+# cron jobs (and long-running functions), whereas Actions gives generous free
+# minutes for public repositories. Everything here runs on free tiers.
+name: Refresh procurement data
+
+on:
+  schedule:
+    # 06:15 UTC daily — after the overnight USAspending/FPDS load settles.
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+    inputs:
+      naics:
+        description: 'Comma-separated NAICS codes'
+        required: false
+        default: '561320,561311,541511,541512,541519'
+      states:
+        description: 'Comma-separated state codes with live datasets'
+        required: false
+        default: 'TX,NY,WA,DE'
+
+concurrency:
+  group: govintel-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r etl/requirements.txt
+
+      - name: Load federal awards (USAspending.gov)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python etl/etl_usaspending.py \
+            --naics "${{ github.event.inputs.naics || '561320,561311,541511,541512,541519' }}" \
+            --fy-start $(date -u +%Y) --fy-end $(( $(date -u +%Y) + 1 )) \
+            --max-pages 20
+
+      - name: Load state portals
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        # Never fail the whole run because one state portal is down.
+        continue-on-error: true
+        run: |
+          python etl/etl_state_socrata.py \
+            --states "${{ github.event.inputs.states || 'TX,NY,WA,DE' }}" \
+            --fy-start $(( $(date -u +%Y) - 2 )) --fy-end $(date -u +%Y) \
+            --limit 20000
+
+      - name: Upload run artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etl-output
+          path: etl/output/
+          retention-days: 7
+          if-no-files-found: ignore
