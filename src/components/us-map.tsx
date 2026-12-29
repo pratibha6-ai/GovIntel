@@ -15,7 +15,7 @@ export function UsMap({ points }: { points: MapPoint[] }) {
     <div className="p-3">
       <MapInner points={points} maxAmount={max} />
       <p className="mt-2 text-[10px] text-muted">
-        Circle area is proportional to obligations. Basemap © OpenStreetMap contributors (CARTO tiles). Tiles require network access and will not render inside a sandboxed preview.
+        Circle area is proportional to obligations. Basemap © OpenStreetMap contributors — free, no API key. Tiles require network access and will not render inside a sandboxed preview.
       </p>
     </div>
   );

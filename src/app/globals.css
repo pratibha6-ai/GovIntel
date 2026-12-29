@@ -205,7 +205,20 @@ html.light body {
 .leaflet-control-attribution a { color: rgb(var(--accent)) !important; }
 
 /* Dark tiles need toning down; light mode keeps OSM as published. */
-.leaflet-tile-pane { filter: saturate(.75) brightness(.72) contrast(1.06); }
+/*
+  The basemap is OpenStreetMap's standard (light) tile set, because it is the
+  only major provider that still serves tiles without an API key. Dark mode is
+  produced here rather than by fetching a different tile set: invert + hue
+  rotation turns the light map dark while keeping land/water hues sensible, and
+  the markers sit in a separate pane so they are not inverted with it.
+*/
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7);
+}
+
+html.light .leaflet-tile-pane {
+  filter: saturate(.85) brightness(1.02) contrast(.96);
+}
 html.light .leaflet-tile-pane { filter: saturate(.92) brightness(1.02); }
 
 /* --------------------------------------------------------- reduced motion */

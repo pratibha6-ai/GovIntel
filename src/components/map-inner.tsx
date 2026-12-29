@@ -31,9 +31,17 @@ export default function MapInner({ points, maxAmount }: { points: MapPoint[]; ma
       style={{ height: 420, width: '100%', borderRadius: 10 }}
       worldCopyJump
     >
+      {/*
+        OpenStreetMap's standard tiles are free and need no API key. CARTO's
+        dark basemap was used here before, but it now answers HTTP 200 with a
+        tile that just reads "API KEY REQUIRED" — a 200 that is not a working
+        tile. The dark styling is applied in CSS instead (see .leaflet-tile in
+        globals.css), which keeps the whole app key-free.
+      */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        maxZoom={19}
       />
       {points.map((p) => {
         const geo = STATE_BY_CODE[p.code];
