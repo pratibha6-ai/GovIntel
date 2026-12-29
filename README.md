@@ -32,6 +32,18 @@ Built entirely on **official government APIs**. No sample data, no fabricated re
 
 ---
 
+## The landing page
+
+<div align="center">
+
+<img src="docs/screens/landing-dark.png" alt="GovIntel landing page" width="100%">
+
+</div>
+
+> The landing page does **no data fetching**, so it paints in about a third of a second even when the upstream government APIs are slow. **Get Started** takes you into the dashboard.
+
+---
+
 ## The dashboard
 
 <div align="center">
@@ -87,7 +99,7 @@ Every row links back to the original government record. Searchable, sortable, pa
 
 ### State Analytics
 
-Federal spend by state plus live state-portal integrations — each figure shown **beside what its money column actually measures**.
+Federal spend by state plus **seven** live state-portal integrations (TX, NY, WA, DE, NJ, OR, VT) — each figure shown **beside what its money column actually measures**.
 
 <img src="docs/screens/states-light.png" alt="State analytics" width="100%">
 
@@ -111,10 +123,11 @@ Federal spend by state plus live state-portal integrations — each figure shown
 
 | Page | What it answers |
 |------|-----------------|
+| **Landing** | What the tool does, at a glance — a static page that paints instantly, with a **Get Started** button into the dashboard |
 | **Overview** | 8 KPIs, spending trend, top vendors, agency mix, state map, market-share donut, small-business split |
 | **Vendor Competition** | Who wins the work, how concentrated the field is, how two vendors compare |
 | **Agency Intelligence** | Which agencies buy your category, and their vendor mix |
-| **State Analytics** | Federal spend by state + four live state portals |
+| **State Analytics** | Federal spend by state + seven live state portals |
 | **Federal Analytics** | Fiscal-year trend, contract types, set-asides, place of performance |
 | **NAICS Explorer** | Browse categories, search any code, compare categories head to head |
 | **Procurement Records** | The underlying awards, with a link to each official record |
