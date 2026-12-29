@@ -36,6 +36,13 @@ const dbCacheOn = () => dbConfigured() && process.env.DB_CACHE_ENABLED !== 'fals
 
 export interface Cached<T> { data: T; fromCache: boolean; retrievedAt: number; stale: boolean }
 
+/** TTL in seconds, or a function of the loaded payload (so a partially failed
+ *  response can be cached briefly instead of for the full window). */
+export type Ttl<T> = number | ((data: T) => number) | undefined;
+
+/** Keys currently being refreshed in the background, to avoid stampedes. */
+const inFlight = new Set<string>();
+
 /** Last-resort lookup: an entry past its TTL but inside the grace window. */
 async function staleFallback<T>(key: string, now: number): Promise<Cached<T> | null> {
   const hit = mem.get(key);
@@ -65,13 +72,35 @@ async function staleFallback<T>(key: string, now: number): Promise<Cached<T> | n
  * served with `stale: true` rather than propagating the error. A transient
  * upstream timeout should degrade the freshness of a widget, not blank it.
  */
-export async function cached<T>(key: string, ttlSeconds: number | undefined, loader: () => Promise<T>, force = false): Promise<Cached<T>> {
-  const ttl = (ttlSeconds ?? DEFAULT_TTL) * 1000;
+export async function cached<T>(key: string, ttlSeconds: Ttl<T>, loader: () => Promise<T>, force = false): Promise<Cached<T>> {
+  const ttl = (typeof ttlSeconds === 'number' ? ttlSeconds : DEFAULT_TTL) * 1000;
   const now = Date.now();
 
   if (!force) {
     const hit = mem.get(key);
     if (hit && hit.expires > now) return { data: hit.value as T, fromCache: true, retrievedAt: hit.storedAt, stale: false };
+
+    // Stale-while-revalidate: an expired-but-recent copy is returned straight
+    // away and refreshed in the background. USAspending aggregations take
+    // 20-30s when the API is degraded; making every visitor wait that out is
+    // the difference between a usable dashboard and a wall of skeletons.
+    if (hit && hit.storedAt + STALE_GRACE_MS > now) {
+      if (!inFlight.has(key)) {
+        inFlight.add(key);
+        void (async () => {
+          try {
+            const fresh = await loader();
+            mem.set(key, { value: fresh, expires: Date.now() + ttl, storedAt: Date.now() });
+            await writeThrough(key, fresh, ttlFor(ttlSeconds, fresh));
+          } catch {
+            // Keep serving the stale copy; the next request retries.
+          } finally {
+            inFlight.delete(key);
+          }
+        })();
+      }
+      return { data: hit.value as T, fromCache: true, retrievedAt: hit.storedAt, stale: true };
+    }
 
     if (dbCacheOn()) {
       const rows = await dbQuery<{ payload: unknown; stored_at: Date }>(
@@ -95,18 +124,26 @@ export async function cached<T>(key: string, ttlSeconds: number | undefined, loa
     throw err;
   }
 
-  mem.set(key, { value: data, expires: now + ttl, storedAt: now });
+  const seconds = ttlFor(ttlSeconds, data);
+  mem.set(key, { value: data, expires: now + seconds * 1000, storedAt: now });
   prune();
-
-  if (dbCacheOn()) {
-    void dbQuery(
-      `insert into api_cache (cache_key, payload, stored_at, expires_at)
-       values ($1, $2, now(), now() + ($3 || ' seconds')::interval)
-       on conflict (cache_key) do update set payload = excluded.payload, stored_at = excluded.stored_at, expires_at = excluded.expires_at`,
-      [key, JSON.stringify(data), String(ttlSeconds ?? DEFAULT_TTL)],
-    );
-  }
+  await writeThrough(key, data, seconds);
   return { data, fromCache: false, retrievedAt: now, stale: false };
+}
+
+function ttlFor<T>(ttlSeconds: Ttl<T>, data: T): number {
+  if (typeof ttlSeconds === 'function') return ttlSeconds(data);
+  return ttlSeconds ?? DEFAULT_TTL;
+}
+
+async function writeThrough<T>(key: string, data: T, seconds: number): Promise<void> {
+  if (!dbCacheOn()) return;
+  void dbQuery(
+    `insert into api_cache (cache_key, payload, stored_at, expires_at)
+     values ($1, $2, now(), now() + ($3 || ' seconds')::interval)
+     on conflict (cache_key) do update set payload = excluded.payload, stored_at = excluded.stored_at, expires_at = excluded.expires_at`,
+    [key, JSON.stringify(data), String(seconds)],
+  );
 }
 
 export function cacheStats() {

@@ -6,14 +6,15 @@ export class UpstreamError extends Error {
 }
 
 /** Total wall-clock budget for one logical request, across all attempts. */
-const TOTAL_BUDGET = Number(process.env.UPSTREAM_TIMEOUT_MS ?? 30000);
+const TOTAL_BUDGET = Number(process.env.UPSTREAM_TIMEOUT_MS ?? 45000);
 /**
- * Cap for a single attempt. USAspending latency is spiky: a request that stalls
- * past ~12s is usually a bad roll of the dice rather than a slow query, and a
- * fresh connection beats waiting. Spending the whole budget on one attempt means
- * one unlucky request blanks the widget.
+ * Ceiling for the FIRST attempt only. Measured USAspending aggregation latency
+ * runs 20-31s on a bad day, so this must stay generous: capping it low would
+ * abandon requests that were about to succeed and make every page load slower.
+ * If the first attempt does time out, the retry gets the entire remaining
+ * budget rather than another short slice.
  */
-const ATTEMPT_CAP = Number(process.env.UPSTREAM_ATTEMPT_MS ?? 12000);
+const ATTEMPT_CAP = Number(process.env.UPSTREAM_ATTEMPT_MS ?? 30000);
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -57,7 +58,9 @@ export async function fetchJson<T>(url: string, opts: Opts): Promise<T> {
     // Not enough time left to be worth another round trip.
     if (remaining < 1200) break;
 
-    const thisAttempt = Math.min(remaining, attemptMs);
+    // First attempt is capped; later attempts get everything that is left, so a
+    // genuinely slow (not stalled) upstream still gets a chance to answer.
+    const thisAttempt = attempt === 0 ? Math.min(remaining, attemptMs) : remaining;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), thisAttempt);
 
